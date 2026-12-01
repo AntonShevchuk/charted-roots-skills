@@ -1,6 +1,6 @@
 # Reading metric-book scans
 
-Choose the mode by the request. To transcribe a single page or entry, an answer with the locator and readability caveats is enough. When searching a book, report the finds and the actual coverage. Use vault material already in place (Sources, transcriptions, the `Search Plan -` and `Survey -` notes) where the task needs it. Before reading, check the research folder for a `Reference -` note on the register's printed form (column layout of the book type and period).
+Choose the mode by the request. To transcribe a single page or entry, an answer with the locator and readability caveats is enough. When searching a book, report the finds and the actual coverage. Use vault material already in place (Sources, transcriptions, the `Search Plan -` and `Survey -` notes) where the task needs it. Before reading, check the research folder for a `Reference -` note on the register's printed form (column layout of the book type and period). To find which books survive for a settlement, or a name in already transcribed pages, see `openheritage.md`.
 
 ## Reading a page or an entry
 

@@ -111,7 +111,7 @@ Open the document page and check the context; record the title, archival designa
 
 ### Metric books with machine handwriting recognition
 
-Applies to services where scans of handwritten books carry machine text (e.g. Yandex «Поиск по архивам», search in archives). Full-text search finds only what was recognised. Choose the relevant years and parish sections by the question; where useful, read their machine text sequentially, up to a whole chosen volume, within the service's terms. A full pass is not required; verify hits against the image.
+Applies to services where scans of handwritten books carry machine text (e.g. Yandex «Поиск по архивам», search in archives; OpenHeritage pages with `ocr` or `page-xml` text, `openheritage.md`). Full-text search finds only what was recognised. Choose the relevant years and parish sections by the question; where useful, read their machine text sequentially, up to a whole chosen volume, within the service's terms. A full pass is not required; verify hits against the image.
 
 1. **Old orthography in machine text.** Recognition may keep «ѳ», «і», «ѣ» and final «ъ». Choose useful forms from the actual text: e.g. Ѳома/Фома, Ѳеодоръ/Фёдор, Тимоѳей/Тимофей; general order of variants — `ex-ussr-locale-guide.md`, sections 3–4. A modern form may miss the entry. Allow for observed handwriting-recognition errors (К/Н, ц/щ/д, а/о), checking relevant matches against the image.
 2. **Full title of the file.** Long titles may be truncated in the inventory list. A composite volume of several churches may name the needed church at the end of the title; open the full title before excluding a file.
@@ -236,7 +236,7 @@ Addresses and search formats marked "not checked" must be checked on the site be
 ### Metric books and confession lists (before 1918–1920s)
 
 - [ ] Jurisdiction on the event date: guberniya, uezd, volost, parish (SKILL.md, Workflow step 2; `ex-ussr-locale-guide.md`).
-- [ ] Archive catalogues and scans: Glavarkhiv of Moscow, regional archives, FamilySearch (unindexed films), Duck Inspector for Ukraine — per section 1 and `field-lessons.md`, sections 1–2.
+- [ ] Archive catalogues and scans: Glavarkhiv of Moscow, regional archives, FamilySearch (unindexed films), Duck Inspector and the OpenHeritage coverage catalogue for Ukraine (`openheritage.md`) — per section 1 and `field-lessons.md`, sections 1–2.
 - [ ] Indexes (FamilySearch, Geneteka, regional projects) checked for material surname variants. If the confession is unknown, cover the relevant confessions of the place and period: the books were kept separately.
 - [ ] For metric books of the historical Belarusian lands, consider Zhnivo and Geneteka → `Białoruś` when choosing indexes (techniques — section 5); check parish, year and act-type coverage separately. Do not use Geneteka as an index of the 1926 census.
 - [ ] An empty index result is a reason to check parish and year coverage, not a conclusion of absence.
