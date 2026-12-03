@@ -28,6 +28,12 @@ Choose neighbouring parishes from historical maps and the catalogues of the rele
 
 [GeoNames](https://www.geonames.org/about.html) holds coordinates and name variants, draws on several sources including NGA, and accepts community edits. It is a class-C geographic lead: check the provenance of the entry and the existence of the place in the relevant year against a historical source. For hard-to-read places in military documents, you can pick suitable records from the same military commissariat (voenkomat) and compare their spellings with a historical list; there is no need to download everyone conscripted.
 
+### Checking a place against Wikidata
+
+Where needed, use [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) as one more geographic lead. Search for useful variants of the name and compare items by object type, coordinates, neighbouring places and jurisdiction, taking the date into account. For targeted search and retrieval of items, `wbsearchentities` and `wbgetentities` in the [Wikibase API](https://www.mediawiki.org/wiki/Wikibase/API) are available; ordinary search also works. On a redirect, keep the link to the final item, and if the old QID matters for reproducibility, give it too.
+
+In the existing Survey note, keep a useful QID with its link, the original spelling and the features that distinguish the variants. On a material discrepancy, leave the correspondence open, and record an access failure per `search-result-validation.md`. Determine the historical jurisdiction and parish on the event date from the dated sources of the previous section. Check the origin of the information in the item, so as not to count a retelling of the same map or gazetteer as independent confirmation.
+
 ### Corrupted or unidentified place name
 
 If a name from a document is not in gazetteers, on maps or in inventories, do not pick a similar village on sound alone. Decode it from several records:
@@ -77,14 +83,18 @@ Language, rule and confidence for a non-obvious variant go in the Hypothesis or 
 - a patronymic in full, short, colloquial or absent form;
 - the gendered surname ending; with reason also check the variants «-ских» / «-ский/-ская», reported by the author of [#92](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/92) on 30.10.2026. A shared stem does not establish identity of persons or the direction of migration;
 - a double surname, maiden name, surname after a stepfather/husband;
+- surnames alternating between acts without an «он же» (alias) note. With signs of such alternation, choose the forms useful for the event sought: the surname in a marriage entry and in the children's entries may differ. Keep each spelling with its source; a full pass through all forms for every event is not required. To find the couple, known forms of the mother's or wife's surname and information on her parents may help, but the maiden surname may vary too. Check identity by the cluster of distinguishing features (`evidence-protocol.md`, section "Resolving identity"); a surname shared by residents of the settlement, a matching household or godparents do not by themselves establish one family. Application in Geneteka — `source-strategy.md`, section "Geneteka";
 - an everyday name, diminutive, pseudonym;
 - errors of the scribe, the OCR and a later index;
 - the transition between Arabic, Latin and Cyrillic script in some republics;
 - for records without a stable surname, check whether the father's name has landed in the index's surname field, and whether the form «Имя Имя-отца» ("Name Father's-name") or «Имя-отца-оглу» ("Father's-name-oglu") is used. This route may be useful, for example, in Crimean Tatar documents; establish the presence of this form from the record, not from presumed ethnicity. Link a later surname and different renderings of the name only as hypotheses;
+- if a presumed patronymic contradicts the established name of the father while the other particulars tie the record to the family, check whether the form could be a family by-name derived from the name or nickname of an ancestor. For this version, compare the forms in the records of the father, grandfather and other family members. Keep the spelling as written in the transcription and keep the candidates apart (Hypothesis note). A single match with the grandfather's name is a lead. Check the distinguishing features of the household and marriage, and other explanations, per `evidence-protocol.md`, section "Resolving identity";
 - when matching 19th-century revision lists to the 1920 census for Bashkir settlements of Ufa and Orenburg guberniyas, a contributor used the stem of the later surname as a variant of the personal name for the earlier search. Match candidates by household composition, dates and place, keeping the surname's origin as a hypothesis until checked. The same spelling may denote a surname, a patronymic or a settlement name; establish the word's role from the column and the context of the record. [Observation of the author of #162](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/162);
 - different systems of Latin transliteration.
 
-Do not declare two forms equivalent merely because they are often rendered into each other. Use the date, place and family cluster.
+When the name in a birth or baptism entry differs from later documents, keep each form and its source. The author of [#304](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/304) reported such a discrepancy in a particular case. Check the variants grounded in documents or in the linguistic context, including a separate component of a compound name if it could be used on its own. Use a presumed translation of the name or a variant patronymic to choose a search version. Check the identity of the records by date, place, parents and other relatives, keeping namesakes, a reading or clerk's error and a change of name as possible explanations per `evidence-protocol.md`. A name by itself does not establish a person's ethnicity or confession.
+
+With a well-founded version of different forms of a parent's name, also take into account the possible patronymics of the children from each form. Choose useful combinations for the specific query and keep the original spellings; a full pass is not required. The link between the forms of the name and the derived patronymic remains a search hypothesis until identity is checked against documents. For Jewish names, the [JewishGen Given Names Data Bases](https://www.jewishgen.org/databases/givennames/) can serve as a reference for regional variants. Its introduction and [status table](https://www.jewishgen.org/databases/givennames/status.htm), read on 23.11.2026, describe uneven regional coverage; the table is dated 2003 and does not establish present completeness. A dictionary correspondence does not by itself confirm a link between people.
 
 ### Case-insensitivity, transliteration and mixed spellings
 
@@ -136,6 +146,7 @@ Choose name forms by section 3, `SKILL.md` (Workflow step 2) and the "name traps
 - The difference between the Julian and Gregorian calendars, by Julian dates: 11 days from 29 February 1700 to 28 February 1800, 12 days from 29 February 1800 to 28 February 1900, 13 days from 29 February 1900 to 28 February 2100 ([calendar rules](https://aa.usno.navy.mil/faq/calendars), USNO). Under the [decree introducing the Western European calendar](https://projects.rusarchives.ru/statehood/08-34-dekret-kalendar-1918.shtml), civil usage in Russia went from 31 January 1918 straight to 14 February. If a later document, register or inscription differs from the metric book by exactly the number of days for its period, that is a reason to check for a style conversion; such a difference does not by itself prove the records are the same. Keep both dates with their calendar stated.
 - For Russia in the transition period, check the style from the book's heading, any statement of the calendar, and events with independent dating. Church and civil books may have continued in parallel. A match between the name and the church calendar of saints («святцы») is a weak pointer and needs a separate check of the record's calendar.
 - If a one-day difference remains after conversion, check whether the shift for the relevant period was applied and whether both records relate to the same event. Keep the dates of birth, baptism and later celebration separate.
+- When a later birth date disagrees with the metric book, check whether it matches the date of baptism or of making the entry. If the sources' calendars are established, compare the dates after conversion and look at the related birth entries, including for the preceding days. Such a check may yield a candidate. Keep all original dates and field names, and check identity by the family, place and other distinguishing particulars.
 - A family date may refer to a name day. If that version fits the name, the parish calendar and the family's practice, check the corresponding saint's commemoration day and the available birth records near it, including for several preceding days. Treat the calendar and year of the celebration itself separately from the calendar of the metric book. The explanation of the discrepancy remains a hypothesis, checked against the parents, godparents and other records.
 - An age in a census, military card or death record may be rounded. Record a computed birth date as a range, not an exact date (on the Event: `date_precision: estimated` or `range`).
 
@@ -145,7 +156,8 @@ Choose name forms by section 3, `SKILL.md` (Workflow step 2) and the "name traps
 
 - metric books and civil acts;
 - confession lists («исповедные ведомости»);
-- revision lists («ревизские сказки»);
+- revision lists («ревизские сказки»), supplementary lists and corrections to them;
+- statutory charters («уставные грамоты»), redemption files («выкупные дела») and related land documents;
 - family and household lists («посемейные и подворные списки»);
 - censuses;
 - recruitment and military documents;
@@ -169,6 +181,7 @@ Choose name forms by section 3, `SKILL.md` (Workflow step 2) and the "name traps
 - files of the repressed and of rehabilitation;
 - Party/Komsomol materials;
 - censuses and voter lists;
+- membership lists of religious communities and community registration files;
 - cemetery books and memory books;
 - address directories and the local press, including notices of the opening of divorce proceedings. Publication in the local newspaper was required by art. 24 of the [decree of 8 July 1944](https://sun.tsu.ru/mminfo/2020/000462771/1944/1944_037.pdf). The requirement was removed by [decree No. 4238-VI of 10 December 1965](https://meganorm.ru/mega_doc/dop1/75/ukaz_prezidiuma_vs_sssr_ot_08_07_1944_red_ot_07_05_1986_ob/0/ukaz_prezidiuma_vs_sssr_ot_10_12_1965_N_4238-VI_o_nekotorom.html), item 3. Establish whether notices exist from the specific issues. The checking route is `source-strategy.md`, section 12, "ZAGS records after 1918". A notice is a Source, never an Event (`CLAUDE.md`).
 

@@ -82,6 +82,10 @@ The working report goes to the user in the conversation (`SKILL.md` § Workflow,
 
 When updating a version for sharing, compare its content with the available previous version. Information removed from a table may remain in a retelling, an interview transcript, a caption or an image. Apply the restrictions recorded in the vault (the Person notes, `private` flags) to the actual content of the version, including for people whose living status is unknown. If it is confirmed that a previous version containing such information was passed on, tell the user. Where only a copy survives and there is no record of it being sent, note that the transfer is not confirmed.
 
+Before handing it over, check the content of the prepared version, including free text, notes, source titles, locators, captions and attachment filenames. Take into account informants and correspondents outside the tree, and the restrictions for people whose living status is unknown. For a text check, use the known name forms, earlier surnames, transliterations and kinship terms by which these people are referred to in the material. A case-insensitive search on suitable stems helps find variants; check what a match means from its context. In a GEDCOM file check the assembled values: `CONC` continues the text, `CONT` starts a new line. Check also the content of included images and other attachments with the means available.
+
+If a source title, caption or filename reveals a person even after the name is replaced, use a neutral description in the version for sharing. Keep the exact link to the private original in the vault, and the historical meaning of permissible excerpts.
+
 ## 9. Contacting people and institutions
 
 Messages to people and institutions, applications and publications are the user's to send. The agent drafts; it never sends, submits or publishes, whatever tools are connected. Draft the text and leave sending as a step waiting on the user (in the `Search Plan -` note), carrying on with the research.

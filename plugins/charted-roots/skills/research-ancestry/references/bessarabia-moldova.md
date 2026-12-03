@@ -78,6 +78,8 @@ A scribe may have written a second surname or nickname («Х, он же Y» — 
 | Khotin uyezd after 1940 | State Archive of Chernivtsi Oblast (check); ANA — оп. 19 and 34 of ф. 211 |
 | Podolia, the Kherson region, the MASSR | Oblast archives of Ukraine; reference codes and online copies — via Duck Inspector |
 
+The author of [#384](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/384) reported on 30.11.2026 that in FamilySearch Images the records of one Bessarabian place under different historical jurisdictions showed different image groups, and that a book included records from a period before the jurisdiction in its search label. The specific groups and images have not been independently checked. Where it matters to the question, compare the relevant place variants with the actual dates and contents of the book you need, per `field-lessons.md`, section 1, and `familysearch-indexes.md`. A place label alone does not establish the dates, language or issuing body of a record; going through every variant is not required.
+
 ## 6. How the ф. 211 metric files are organised
 
 Below is navigation through ANA's published table (checked 27.10.2026). The dates give the range of a section, not the presence of every year and parish. Check the contents and dating of a specific PDF and file separately: for example, the title of the updated inventory 1 states 1811–1922, although the site table divides it into 1811–1910 and 1911–1923.
