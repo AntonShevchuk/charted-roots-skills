@@ -145,6 +145,54 @@ tree's host (`in Ancestry: ...`, from the HEAD `SOUR`).
 Exit codes: 0 no findings; 1 findings; 2 the run could not start (bad flags,
 missing or unreadable GEDCOM).
 
+## gedcom_compare
+
+`gedcom_compare.py` lists what the main GEDCOM (usually the Ancestry export)
+lacks compared with one or more other GEDCOMs (MyHeritage, …). It needs no vault
+and never edits a `.ged`. The files share no IDs, so people are matched by name,
+dates and family (`crsync/compare.py`):
+
+1. **Seed** — names alike (`namekey.name_score` ≥ 0.85), birth or death present
+   and compatible on both sides (±1 year), each the other's clear best.
+2. **Propagate** — from each match, unmatched parents, spouses and children are
+   paired role by role with a looser name threshold (0.6); for a mother or
+   wife a surname mismatch is neutral (maiden vs married). `high` when dates
+   agree, `medium` when there are none to compare.
+3. **Leftovers** — a plausible candidate (≥ 0.75) or a tie goes to *confirm*
+   (`low`); otherwise the person is *missing*.
+
+    python3 <lib>/gedcom_compare.py --main FamilyTree.ged --other MyHeritage.ged
+    python3 <lib>/gedcom_compare.py --other A.ged --other B.ged     # one section per file
+    python3 <lib>/gedcom_compare.py --other X.ged --json            # machine-readable
+    python3 <lib>/gedcom_compare.py --other X.ged --out report.md   # also write the report
+    python3 <lib>/gedcom_compare.py --other X.ged --min-confidence high
+
+`--main` defaults to `FamilyTree.ged`; `--other` is required and repeatable.
+`--min-confidence` (default `medium`) is the weakest match whose gaps are
+listed directly; weaker matches move to the confirm list with their would-be
+gaps.
+
+| Gap kind | Reported when the main tree… |
+|---|---|
+| `missing_event` | lacks an event the other file has with a date, place or description |
+| `missing_date` / `missing_place` / `missing_description` | has the event without that value |
+| `approximate_date` | has `ABT`/`EST`/`CAL`/`BEF`/`AFT`, a range, or only a month or year, and the other file has a finer unqualified date inside its bounds |
+| `less_precise_place` | has a place the other file's place extends (`Germany` → `Bremen, Bremen, Germany`) |
+| `missing_link` | lacks a parent or spouse link between two matched people |
+
+Values that disagree (a different exact date, a different place) are not
+reported. Events pair by type (`BAPM` and MyHeritage `EVEN`/`Taufe` agree);
+couple events are compared family to family through the matched spouse and
+listed on the husband. Missing people list their relations to matched,
+missing or to-confirm people, those attached to the main tree first.
+
+JSON: `{main: {file, host, exported}, others: [{file, host, exported, summary,
+matches, links, confirm, missing}]}`. Each gap is `{kind, event, main, other,
+fix, who}`, with `main`/`other` = `{date, place, description, line}`.
+
+Exit codes: 0 nothing to add; 1 findings; 2 the run could not start (bad flags,
+no `--other`, missing or unreadable GEDCOM).
+
 ## places_plan
 
 `places_plan.py` builds the Place notes behind historical PLAC strings; the
