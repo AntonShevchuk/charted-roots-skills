@@ -152,11 +152,12 @@ lacks compared with one or more other GEDCOMs (MyHeritage, …). It needs no vau
 and never edits a `.ged`. The files share no IDs, so people are matched by name,
 dates and family (`crsync/compare.py`):
 
-1. **Seed** — names alike (`namekey.name_score` ≥ 0.85), birth or death present
-   and compatible on both sides (±1 year), each the other's clear best.
+1. **Seed** — names alike (`namekey.name_score` ≥ 0.85), birth and death
+   compatible (±1 year), at least one of them narrow on both sides (a span of
+   3 years or less, so not `BEF`/`AFT`/`ABT`), each the other's clear best.
 2. **Propagate** — from each match, unmatched parents, spouses and children are
    paired role by role with a looser name threshold (0.6); for a mother or
-   wife a surname mismatch is neutral (maiden vs married). `high` when dates
+   wife (never a man) a surname mismatch is neutral (maiden vs married). `high` when dates
    agree, `medium` when there are none to compare.
 3. **Leftovers** — a plausible candidate (≥ 0.75) or a tie goes to *confirm*
    (`low`); otherwise the person is *missing*.
@@ -175,13 +176,16 @@ gaps.
 | Gap kind | Reported when the main tree… |
 |---|---|
 | `missing_event` | lacks an event the other file has with a date, place or description |
-| `missing_date` / `missing_place` / `missing_description` | has the event without that value |
+| `missing_date` / `missing_place` / `missing_description` | has the event without that value (the description is the event's value, or its `NOTE`) |
 | `approximate_date` | has `ABT`/`EST`/`CAL`/`BEF`/`AFT`, a range, or only a month or year, and the other file has a finer unqualified date inside its bounds |
 | `less_precise_place` | has a place the other file's place extends (`Germany` → `Bremen, Bremen, Germany`) |
 | `missing_link` | lacks a parent or spouse link between two matched people |
 
 Values that disagree (a different exact date, a different place) are not
-reported. Events pair by type (`BAPM` and MyHeritage `EVEN`/`Taufe` agree);
+reported, and when the two dates of a paired event clash nothing else is taken
+from the other record. Births, deaths, burials, baptisms and a family's
+marriage or divorce are once-only: an extra record of one the main tree
+already has is not a missing event. Events pair by type (`BAPM` and MyHeritage `EVEN`/`Taufe` agree);
 couple events are compared family to family through the matched spouse and
 listed on the husband. Missing people list their relations to matched,
 missing or to-confirm people, those attached to the main tree first.

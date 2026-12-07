@@ -111,7 +111,35 @@ class Matching(unittest.TestCase):
         self.assertEqual(r.matches["B2"].main, "A2")
 
 
+    def test_husband_with_another_surname_is_not_matched(self):
+        # Her husband in main is Becker; the other file knows only her second
+        # husband, Schmidt. Same given name, different man.
+        m = tree(indi("A1", "Greta /Muster/", "F", birt="1820", fams=["F1"]),
+                 indi("A2", "Johann /Becker/", "M", fams=["F1"]),
+                 fam("F1", "A2", "A1"))
+        o = tree(indi("B1", "Greta /Muster/", "F", birt="1820", fams=["G1"]),
+                 indi("B2", "Johann /Schmidt/", "M", fams=["G1"]),
+                 fam("G1", "B2", "B1"))
+        self.assertNotIn("B2", compare.match(m, o).matches)
+
+    def test_open_ended_date_is_not_a_seed(self):
+        m = tree(indi("A1", "Johann /Muster/", "M", deat="BEF 1900"))
+        o = tree(indi("B1", "Johann /Muster/", "M", deat="1850"))
+        self.assertNotIn("B1", compare.match(m, o).matches)
+
+    def test_wide_about_date_is_not_a_seed(self):
+        m = tree(indi("A1", "Johann /Muster/", "M", birt="ABT 1830"))
+        o = tree(indi("B1", "Johann /Muster/", "M", birt="1838"))
+        self.assertNotIn("B1", compare.match(m, o).matches)
+
+
 class Helpers(unittest.TestCase):
+    def test_relatives_skip_dangling_xrefs(self):
+        t = tree(indi("A1", "Karl /Muster/", "M", fams=["F1"]),
+                 fam("F1", "A1", "A9", ["A8"]))
+        self.assertEqual(compare.relatives(t, "A1"),
+                         {"father": [], "mother": [], "spouse": [], "child": []})
+
     def test_relatives(self):
         t = tree(indi("A1", "Karl /Muster/", "M", fams=["F1"]),
                  indi("A2", "Greta /Probe/", "F", fams=["F1"]),

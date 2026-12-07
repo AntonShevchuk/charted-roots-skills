@@ -120,6 +120,13 @@ class CliCase(unittest.TestCase):
         self.assertEqual(rep["confirm"][0]["options"][0]["main"], "A2")
         self.assertEqual(rep["confirm"][0]["options"][0]["gaps"][0]["kind"], "missing_event")
 
+    def test_dangling_reference_does_not_crash(self):
+        other = OTHER.replace('1 HUSB @B1@', '1 HUSB @B1@\n1 WIFE @B9@')
+        m, o = self.files(MAIN, other)
+        code, out, err = self.run_cli("--main", m, "--other", o, "--json")
+        self.assertEqual(code, 1, err)
+        self.assertEqual(json.loads(out)["others"][0]["summary"]["missing"], 1)
+
     def test_two_other_files_two_sections(self):
         m, o = self.files()
         o2 = self.put(OTHER, "second.ged")

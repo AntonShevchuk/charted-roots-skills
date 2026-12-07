@@ -34,6 +34,10 @@ PROPAGATE_NAME = 0.6
 CONFIRM_NAME = 0.75
 #: The best candidate must beat the runner-up by this much, or it is a tie.
 MARGIN = 0.05
+#: A seed needs one date that is this narrow on both sides (in days).
+#: `BEF`/`AFT` are open-ended and `ABT` spans 20 years: those can agree with
+#: a namesake a generation away, so they only support family propagation.
+SEED_SPAN_DAYS = 366 * 3
 #: Years either side added to every date's bounds: trees often disagree by a
 #: year when one of them derived the birth from an age, and a christening
 #: stands in for a missing birth.
@@ -94,20 +98,22 @@ def relatives(tree, xref: str) -> dict:
         fam = tree.families.get(f)
         if fam is None:
             continue
-        if fam.husband and fam.relation(xref, "HUSB") == "birth":
+        if fam.husband in tree.individuals and fam.relation(xref, "HUSB") == "birth":
             out["father"].append(fam.husband)
-        if fam.wife and fam.relation(xref, "WIFE") == "birth":
+        if fam.wife in tree.individuals and fam.relation(xref, "WIFE") == "birth":
             out["mother"].append(fam.wife)
     for f in ind.fams:
         fam = tree.families.get(f)
         if fam is None:
             continue
         for spouse in (fam.husband, fam.wife):
-            if spouse and spouse != xref and spouse not in out["spouse"]:
+            if (spouse in tree.individuals and spouse != xref
+                    and spouse not in out["spouse"]):
                 out["spouse"].append(spouse)
         for child in fam.children:
             tag = "HUSB" if fam.husband == xref else "WIFE"
-            if fam.relation(child, tag) == "birth" and child not in out["child"]:
+            if (child in tree.individuals and fam.relation(child, tag) == "birth"
+                    and child not in out["child"]):
                 out["child"].append(child)
     return out
 
@@ -122,6 +128,14 @@ def _span(raw: str) -> tuple | None:
     return lo, hi
 
 
+def _narrow(raw: str) -> bool:
+    lo, hi = dates.bounds(raw) if raw else (None, None)
+    if lo is None or hi is None:
+        return False
+    span = datetime.date.fromisoformat(hi) - datetime.date.fromisoformat(lo)
+    return span.days <= SEED_SPAN_DAYS
+
+
 @dataclass
 class _P:
     xref: str
@@ -130,6 +144,7 @@ class _P:
     sex: str
     spans: tuple         #: (birth span | None, death span | None)
     keys: set
+    narrow: tuple = (False, False)   #: birth, death narrow enough to seed
 
 
 def _keys(given: str, surnames: list) -> set:
@@ -151,7 +166,8 @@ def _people(tree) -> dict:
         given, surnames = namekey.person_names(ind)
         b, d = life(ind)
         out[xref] = _P(xref, given, surnames, (ind.sex or "").upper()[:1],
-                       (_span(b), _span(d)), _keys(given, surnames))
+                       (_span(b), _span(d)), _keys(given, surnames),
+                       (_narrow(b), _narrow(d)))
     return out
 
 
@@ -165,6 +181,12 @@ def _dates_state(a: _P, b: _P) -> str:
             return "clash"
         agree = True
     return "agree" if agree else "none"
+
+
+def _seedable(a: _P, b: _P) -> bool:
+    """Dates agree, and one of them is narrow on both sides."""
+    return _dates_state(a, b) == "agree" and any(
+        na and nb for na, nb in zip(a.narrow, b.narrow))
 
 
 def _compatible(a: _P, b: _P) -> bool:
@@ -196,9 +218,9 @@ class _Matcher:
 
     def role_score(self, m: str, o: str, role: str) -> float:
         s = self.score(m, o)
-        if s < 0 or role not in SURNAME_FREE_ROLES:
-            return s
         a, b = self.mp[m], self.op[o]
+        if s < 0 or role not in SURNAME_FREE_ROLES or "M" in (a.sex, b.sex):
+            return s
         neutral = (namekey.SURNAME_WEIGHT * namekey.NO_SURNAME
                    + (1 - namekey.SURNAME_WEIGHT) * namekey.given_score(a.given, b.given))
         return max(s, neutral)
@@ -223,7 +245,7 @@ class _Matcher:
         for o in self.op:
             for m in self.candidates(o):
                 s = self.score(m, o)
-                if s < 0 or _dates_state(self.mp[m], self.op[o]) != "agree":
+                if s < 0 or not _seedable(self.mp[m], self.op[o]):
                     continue
                 best_for_o.setdefault(o, []).append((s, m))
                 best_for_m.setdefault(m, []).append((s, o))

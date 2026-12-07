@@ -224,6 +224,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, UnicodeDecodeError) as exc:
         print(f"GEDCOM unreadable: {exc}", file=sys.stderr)
         return 2
+    except Exception as exc:     # a bug must not read as "findings" (exit 1)
+        print(f"Comparison failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
 
     text = (json.dumps(data, ensure_ascii=False, indent=2) if args.json
             else to_markdown(data))

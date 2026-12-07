@@ -149,6 +149,39 @@ class PersonGaps(unittest.TestCase):
                             ["1 CENS", "2 DATE 1 FEB 1906", "2 PLAC Musterdorf"])
         self.assertEqual(kinds(found), [("approximate_date", "census")])
 
+    def _couple_gaps(self, main_marr, other_marr):
+        def couple(xh, xw, f, marr):
+            return (indi(xh, "Hans /Beispiel/", "M", birt="1800", fams=[f]),
+                    indi(xw, "Anna /Muster/", "F", birt="1805", fams=[f]),
+                    fam(f, xh, xw, extra=marr))
+        m = tree(*couple("A1", "A2", "F1", main_marr))
+        o = tree(*couple("B1", "B2", "G1", other_marr))
+        return gaps.person_gaps(m, o, "A1", "B1", compare.match(m, o))
+
+    def test_disagreeing_marriage_is_not_missing(self):
+        self.assertEqual(self._couple_gaps(["1 MARR", "2 DATE 1850", "2 PLAC Bremen"],
+                                           ["1 MARR", "2 DATE 12 MAY 1853"]), [])
+
+    def test_undated_marriage_pairs_with_dated_one(self):
+        found = self._couple_gaps(["1 MARR", "2 PLAC Bremen"],
+                                  ["1 MARR", "2 DATE 1850", "2 PLAC Hamburg"])
+        self.assertEqual(kinds(found), [("missing_date", "marriage")])
+
+    def test_clashing_dates_give_no_place_line(self):
+        found = person_gaps(["1 BURI", "2 DATE 1900"],
+                            ["1 BURI", "2 DATE 1920", "2 PLAC Bremen"])
+        self.assertEqual(found, [])
+
+    def test_event_note_is_a_description(self):
+        found = person_gaps(["1 BURI", "2 DATE 1900"],
+                            ["1 BURI", "2 DATE 1900", "2 NOTE Familiengrab"])
+        self.assertEqual(kinds(found), [("missing_description", "burial")])
+        self.assertEqual(found[0].fix, 'add description "Familiengrab"')
+
+    def test_event_with_only_a_note_is_missing(self):
+        found = person_gaps(other_lines=["1 BURI", "2 NOTE Familiengrab"])
+        self.assertEqual(kinds(found), [("missing_event", "burial")])
+
     def test_marriage_gap_through_matched_spouse(self):
         def couple(xh, xw, f, marr):
             return (indi(xh, "Hans /Beispiel/", "M", birt="1800", fams=[f]),

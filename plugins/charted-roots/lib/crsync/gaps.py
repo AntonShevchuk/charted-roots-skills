@@ -23,7 +23,9 @@ APPROXIMATE_DATE = "approximate_date"
 MISSING_LINK = "missing_link"
 
 #: Event types a person has once; they pair without further evidence.
-SINGLE = {"birth", "death", "burial", "christening", "baptism", "cremation"}
+SINGLE = {"birth", "death", "burial", "christening", "baptism", "cremation",
+          # compared within one family, so once there too
+          "marriage", "divorce", "engagement", "annulment"}
 #: Event types that belong to a couple. They are compared family to family,
 #: through the matched spouse, never on the person.
 FAMILY_TYPES = {"marriage", "divorce", "engagement", "marriage_bann",
@@ -103,7 +105,7 @@ def _dates_overlap(a: str, b: str) -> bool | None:
 
 def summary(ev) -> dict:
     return {"date": ev.date_raw, "place": ev.place_raw or ev.place,
-            "description": ev.description, "line": ev.line}
+            "description": ev.description or ev.note, "line": ev.line}
 
 
 def _has_content(ev) -> bool:
@@ -126,7 +128,8 @@ def _pair_score(m, o) -> int:
         return 4 if dates.meaning(m.date_raw) == dates.meaning(o.date_raw) else 3
     if _same_place(m.place_raw or m.place, o.place_raw or o.place):
         return 2
-    if m.description and namekey.norm(m.description) == namekey.norm(o.description):
+    md, od = summary(m)["description"], summary(o)["description"]
+    if md and namekey.norm(md) == namekey.norm(od):
         return 1
     return 0
 
@@ -181,6 +184,8 @@ def _compare_events(m, o, etype: str, who: str) -> list:
         gap(MISSING_DATE, f"add date {so['date']}")
     elif sm["date"] and so["date"] and more_precise(sm["date"], so["date"]):
         gap(APPROXIMATE_DATE, f"date {sm['date']} is approximate; other has {so['date']}")
+    if _dates_overlap(sm["date"], so["date"]) is False:
+        return found      # a different record of the fact: a conflict
     if not _place_parts(sm["place"]) and _place_parts(so["place"]):
         gap(MISSING_PLACE, f'add place "{so["place"]}"')
     elif place_refines(sm["place"], so["place"]):
