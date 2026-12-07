@@ -221,3 +221,121 @@ def person_gaps(main, other, m_xref: str, o_xref: str, matching) -> list:
             continue
         found.extend(_diff(family_events(main, mfam), family_events(other, ofam), m_xref))
     return found
+
+
+# -- links and missing people ------------------------------------------------
+
+def _parents(tree, xref: str) -> set:
+    """Every parent link, whatever the pedigree (birth, step, adopted)."""
+    out = set()
+    for f in tree.individuals[xref].famc:
+        fam = tree.families.get(f)
+        if fam is not None:
+            out |= {x for x in (fam.husband, fam.wife) if x}
+    return out
+
+
+def _spouses(tree, xref: str) -> set:
+    out = set()
+    for f in tree.individuals[xref].fams:
+        fam = tree.families.get(f)
+        if fam is not None:
+            out |= {x for x in (fam.husband, fam.wife) if x and x != xref}
+    return out
+
+
+def _name(tree, xref: str) -> str:
+    return tree.individuals[xref].name or f"@{xref}@"
+
+
+def link_gaps(main, other, matching) -> list:
+    """Parent and spouse links the other file has between two matched people."""
+    found = []
+    for o, match in matching.matches.items():
+        m = match.main
+        orel = compare.relatives(other, o)
+        for role in ("father", "mother", "spouse"):
+            have = _spouses(main, m) if role == "spouse" else _parents(main, m)
+            for r in orel[role]:
+                if r not in matching.matches:
+                    continue
+                mr = matching.matches[r].main
+                if mr in have or (role == "spouse" and mr < m):
+                    continue
+                found.append(Gap(
+                    MISSING_LINK, role, {}, {},
+                    f"add {_name(main, mr)} (main @{mr}@) as {role} of "
+                    f"{_name(main, m)} (main @{m}@)", m))
+    return found
+
+
+@dataclass
+class MissingPerson:
+    xref: str
+    name: str
+    birth: dict = field(default_factory=dict)
+    death: dict = field(default_factory=dict)
+    relations: list = field(default_factory=list)
+    events: list = field(default_factory=list)
+    attached: bool = False   #: has a relative who is in the main tree
+
+
+_WORDS = {
+    # role of the relative R -> what the missing person P is to R, by P's sex
+    "father": {"M": "son", "F": "daughter", "": "child"},
+    "mother": {"M": "son", "F": "daughter", "": "child"},
+    "child": {"M": "father", "F": "mother", "": "parent"},
+    "spouse": {"M": "husband", "F": "wife", "": "spouse"},
+}
+
+
+def _first(ind, *types) -> dict:
+    for t in types:
+        for ev in ind.events:
+            if ev.event_type == t and _has_content(ev):
+                return summary(ev)
+    return {}
+
+
+def missing_people(main, other, matching) -> list:
+    """The people of `other` with no counterpart, and where they attach."""
+    missing = set(matching.missing)
+
+    def label(r: str) -> tuple:
+        if r in matching.matches:
+            mr = matching.matches[r].main
+            return f"{_name(main, mr)} (main @{mr}@)", True
+        if r in missing:
+            return f"{_name(other, r)} (missing @{r}@)", False
+        return f"{_name(other, r)} (other @{r}@, to confirm)", False
+
+    out = []
+    for x in matching.missing:
+        ind = other.individuals[x]
+        sex = (ind.sex or "").upper()[:1]
+        sex = sex if sex in ("M", "F") else ""
+        p = MissingPerson(x, ind.name or f"@{x}@",
+                          _first(ind, "birth", "christening", "baptism"),
+                          _first(ind, "death", "burial", "cremation"))
+        rel = compare.relatives(other, x)
+        for role in ("father", "mother", "spouse", "child"):
+            for r in rel[role]:
+                text, attached = label(r)
+                p.relations.append(f"{_WORDS[role][sex]} of {text}")
+                p.attached = p.attached or attached
+        for f in ind.fams:
+            fam = other.families.get(f)
+            if fam is None:
+                continue
+            spouse = next((s for s in (fam.husband, fam.wife) if s and s != x), "")
+            with_ = label(spouse)[0] if spouse else ""
+            for ev in family_events(other, fam):
+                if _has_content(ev):
+                    p.events.append({"event": ev.event_type, "with": with_, **summary(ev)})
+        out.append(p)
+
+    def key(p):
+        given, surnames = namekey.person_names(other.individuals[p.xref])
+        return (not p.attached, namekey.norm(surnames[0] if surnames else ""),
+                namekey.norm(given))
+    return sorted(out, key=key)

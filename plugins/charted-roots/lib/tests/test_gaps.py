@@ -140,3 +140,78 @@ class PersonGaps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Links(unittest.TestCase):
+    def test_missing_father_link(self):
+        m = tree(indi("A1", "Karl /Muster/", "M", birt="1800"),
+                 indi("A2", "Paul /Muster/", "M", birt="1830"))
+        o = tree(indi("B1", "Karl /Muster/", "M", birt="1800", fams=["G1"]),
+                 indi("B2", "Paul /Muster/", "M", birt="1830", famc=["G1"]),
+                 fam("G1", "B1", "", ["B2"]))
+        found = gaps.link_gaps(m, o, compare.match(m, o))
+        self.assertEqual(kinds(found), [("missing_link", "father")])
+        self.assertEqual(found[0].who, "A2")
+        self.assertEqual(found[0].fix,
+                         "add Karl Muster (main @A1@) as father of Paul Muster (main @A2@)")
+
+    def test_existing_link_not_reported(self):
+        recs = lambda p: (indi(p + "1", "Karl /Muster/", "M", birt="1800", fams=[p + "F"]),
+                          indi(p + "2", "Paul /Muster/", "M", birt="1830", famc=[p + "F"]),
+                          fam(p + "F", p + "1", "", [p + "2"]))
+        m, o = tree(*recs("A")), tree(*recs("B"))
+        self.assertEqual(gaps.link_gaps(m, o, compare.match(m, o)), [])
+
+    def test_spouse_link_once(self):
+        m = tree(indi("A1", "Hans /Beispiel/", "M", birt="1800"),
+                 indi("A2", "Anna /Muster/", "F", birt="1805"))
+        o = tree(indi("B1", "Hans /Beispiel/", "M", birt="1800", fams=["G1"]),
+                 indi("B2", "Anna /Muster/", "F", birt="1805", fams=["G1"]),
+                 fam("G1", "B1", "B2"))
+        found = gaps.link_gaps(m, o, compare.match(m, o))
+        self.assertEqual(kinds(found), [("missing_link", "spouse")])
+
+
+class Missing(unittest.TestCase):
+    def test_missing_person_relation_to_matched(self):
+        m = tree(indi("A1", "Karl /Muster/", "M", birt="1800"))
+        o = tree(indi("B1", "Karl /Muster/", "M", birt="1800", fams=["G1"]),
+                 indi("B2", "Clara /Muster/", "F", birt=("1830", "Bremen"), famc=["G1"]),
+                 fam("G1", "B1", "", ["B2"]))
+        people = gaps.missing_people(m, o, compare.match(m, o))
+        self.assertEqual(len(people), 1)
+        p = people[0]
+        self.assertEqual((p.xref, p.name), ("B2", "Clara Muster"))
+        self.assertEqual(p.birth["date"], "1830")
+        self.assertEqual(p.birth["place"], "Bremen")
+        self.assertEqual(p.relations, ["daughter of Karl Muster (main @A1@)"])
+
+    def test_missing_person_marriage_listed(self):
+        m = tree(indi("A1", "Hans /Beispiel/", "M", birt="1800"))
+        o = tree(indi("B1", "Hans /Beispiel/", "M", birt="1800", fams=["G1"]),
+                 indi("B2", "Greta /Probe/", "F", fams=["G1"]),
+                 fam("G1", "B1", "B2", extra=["1 MARR", "2 DATE 1825", "2 PLAC Bremen"]))
+        p = gaps.missing_people(m, o, compare.match(m, o))[0]
+        self.assertEqual(p.relations, ["wife of Hans Beispiel (main @A1@)"])
+        self.assertEqual(p.events, [{"event": "marriage", "with": "Hans Beispiel (main @A1@)",
+                                     "date": "1825", "place": "Bremen",
+                                     "description": "", "line": p.events[0]["line"]}])
+
+    def test_relation_to_another_missing_person(self):
+        m = tree(indi("A1", "Karl /Muster/", "M", birt="1800"))
+        o = tree(indi("B1", "Otto /Fremd/", "M", birt="1700", fams=["G1"]),
+                 indi("B2", "Ida /Fremd/", "F", birt="1730", famc=["G1"]),
+                 fam("G1", "B1", "", ["B2"]))
+        people = {p.xref: p for p in gaps.missing_people(m, o, compare.match(m, o))}
+        self.assertEqual(people["B2"].relations, ["daughter of Otto Fremd (missing @B1@)"])
+        self.assertEqual(people["B1"].relations, ["father of Ida Fremd (missing @B2@)"])
+
+    def test_missing_people_sorted_attached_first(self):
+        m = tree(indi("A1", "Karl /Zettel/", "M", birt="1800"))
+        o = tree(indi("B1", "Karl /Zettel/", "M", birt="1800", fams=["G1"]),
+                 indi("B2", "Ida /Zettel/", "F", famc=["G1"]),
+                 indi("B3", "Otto /Abend/", "M", birt="1700"),
+                 indi("B4", "Emil /Abend/", "M", birt="1650"),
+                 fam("G1", "B1", "", ["B2"]))
+        people = gaps.missing_people(m, o, compare.match(m, o))
+        self.assertEqual([p.xref for p in people], ["B2", "B4", "B3"])
