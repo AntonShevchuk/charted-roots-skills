@@ -95,7 +95,7 @@ def _surname_sim(sa: list[str], sb: list[str]) -> float:
     return best
 
 
-def _given_sim(ga: str, gb: str) -> float:
+def given_score(ga: str, gb: str) -> float:
     best = 0.0
     for va in variants(ga):
         for vb in variants(gb):
@@ -112,7 +112,7 @@ def name_score(given_a: str, surnames_a: list[str],
                given_b: str, surnames_b: list[str]) -> float:
     """0..1: how alike two names are, surname and given name weighed evenly."""
     return (SURNAME_WEIGHT * _surname_sim(surnames_a, surnames_b)
-            + (1 - SURNAME_WEIGHT) * _given_sim(given_a, given_b))
+            + (1 - SURNAME_WEIGHT) * given_score(given_a, given_b))
 
 
 def person_names(ind) -> tuple[str, list[str]]:
