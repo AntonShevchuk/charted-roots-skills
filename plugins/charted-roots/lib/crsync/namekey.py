@@ -95,16 +95,38 @@ def _surname_sim(sa: list[str], sb: list[str]) -> float:
     return best
 
 
+#: Two given-name tokens count as the same name at this similarity
+#: (`Carolina` / `Caroline`, `Gertrudt` / `Gertrud`).
+TOKEN_SAME = 0.8
+
+
+def _common(ta: list, tb: list) -> int:
+    """Tokens of `ta` that have a near-equal partner in `tb`, each used once."""
+    free = list(tb)
+    n = 0
+    for a in ta:
+        hit = next((b for b in free if a == b or _ratio(a, b) >= TOKEN_SAME), None)
+        if hit is not None:
+            free.remove(hit)
+            n += 1
+    return n
+
+
 def given_score(ga: str, gb: str) -> float:
+    """1.0 when one set of given names contains the other (`Anna` and
+    `Anna Margarethe`); the share of shared names otherwise, so `Johann Adam`
+    and `Johann Engelhardt` score 0.5 -- in German trees nearly everyone is
+    Johann or Anna first, and the later names tell people apart."""
     best = 0.0
     for va in variants(ga):
         for vb in variants(gb):
             ta, tb = va.split(), vb.split()
             if not ta or not tb:
                 continue
-            if ta[0] == tb[0] or set(ta) <= set(tb) or set(tb) <= set(ta):
+            n = _common(ta, tb)
+            if n == min(len(ta), len(tb)):
                 return 1.0
-            best = max(best, _ratio(ta[0], tb[0]))
+            best = max(best, n / max(len(ta), len(tb)) if n else 0.8 * _ratio(va, vb))
     return best
 
 

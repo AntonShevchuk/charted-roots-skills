@@ -12,6 +12,7 @@ Claude Code skills for an [Obsidian](https://obsidian.md) genealogy vault manage
 | `research-ancestry` | Plan and run a kinship investigation; regional guides (former USSR, Russian Empire, Galicia/Bukovina, Bessarabia); draft archive requests |
 | `verify-vault` | Read-only consistency audit. Runs the shared toolkit in `lib/` (`crsync`, standard-library Python), which the other skills call too |
 | `validate-gedcom` | Check a GEDCOM export on its own (no vault needed): duplicate events, unreadable or non-standard dates, inconsistent place names, listed as fixes to make in the host tree |
+| `compare-gedcom` | Compare the main GEDCOM (e.g. Ancestry) with other exports (e.g. MyHeritage): people missing from the main tree, events missing a date, place or description, approximate dates, less specific places and family links to add |
 | `sync-gedcom` | Reconcile an upstream GEDCOM export without the duplicates the plugin's import wizard creates |
 | `organize-places` | Map a GEDCOM's historical place names to Place notes under modern borders, with the old names as aliases; reviewed in batches |
 | `init-vault` | One-time vault setup: `CLAUDE.md`, convention modules, project-scope plugin settings (run it as `/charted-roots:init-vault`) |

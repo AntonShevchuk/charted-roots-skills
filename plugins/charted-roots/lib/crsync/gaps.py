@@ -31,6 +31,18 @@ FAMILY_TYPES = {"marriage", "divorce", "engagement", "marriage_bann",
                 "annulment", "divorce_filed"}
 
 
+#: Types two hosts record for the same fact. Ancestry writes a church
+#: christening as BAPM and a census entry as RESI, where MyHeritage keeps CHR
+#: and CENS; aligned under one key, each is compared rather than reported
+#: missing.
+EQUIVALENT = {"christening": "baptism", "census": "residence"}
+
+
+#: Types that say nothing without a place: a residence or census entry with
+#: only a date is not worth adding.
+PLACE_REQUIRED = {"residence"}
+
+
 @dataclass
 class Gap:
     kind: str
@@ -111,7 +123,7 @@ def _pair_score(m, o) -> int:
     if overlap is False:
         return 0
     if overlap:
-        return 3
+        return 4 if dates.meaning(m.date_raw) == dates.meaning(o.date_raw) else 3
     if _same_place(m.place_raw or m.place, o.place_raw or o.place):
         return 2
     if m.description and namekey.norm(m.description) == namekey.norm(o.description):
@@ -120,27 +132,42 @@ def _pair_score(m, o) -> int:
 
 
 def _align(mevs: list, oevs: list, etype: str) -> list:
-    """[(main event | None, other event)] for every other event."""
-    free = list(mevs)
+    """[(main event | None, other event)], best-evidence pairs first.
+
+    For a once-only type (birth, baptism, ...) an other event left over when
+    the main tree already holds that fact is an alternate record of it, not a
+    missing event, and is dropped; with nothing scored, the first free main
+    event stands in.
+    """
+    ranked = sorted(((_pair_score(m, o), -i, -k, i, k)
+                     for i, o in enumerate(oevs) for k, m in enumerate(mevs)),
+                    reverse=True)
+    pair_of: dict = {}
+    used: set = set()
+    for score, _, _, i, k in ranked:
+        if score > 0 and i not in pair_of and k not in used:
+            pair_of[i] = k
+            used.add(k)
     out = []
     for i, o in enumerate(oevs):
-        if etype in SINGLE and i == 0 and free:
-            out.append((free.pop(0), o))
+        if i in pair_of:
+            out.append((mevs[pair_of[i]], o))
             continue
-        ranked = sorted(((_pair_score(m, o), -k, m) for k, m in enumerate(free)),
-                        key=lambda t: (t[0], t[1]), reverse=True)
-        if ranked and ranked[0][0] > 0:
-            m = ranked[0][2]
-            free.remove(m)
-            out.append((m, o))
-        else:
-            out.append((None, o))
+        if etype in SINGLE and mevs:
+            free = [k for k in range(len(mevs)) if k not in used]
+            if free:
+                used.add(free[0])
+                out.append((mevs[free[0]], o))
+            continue
+        out.append((None, o))
     return out
 
 
 def _compare_events(m, o, etype: str, who: str) -> list:
     if m is None:
         if not _has_content(o):
+            return []
+        if EQUIVALENT.get(etype, etype) in PLACE_REQUIRED and not _place_parts(summary(o)["place"]):
             return []
         return [Gap(MISSING_EVENT, etype, {}, summary(o),
                     f"missing; other has {describe(o)}", who)]
@@ -169,7 +196,7 @@ def _by_type(events: list) -> dict:
     for ev in events:
         if ev.folded or not ev.event_type:
             continue
-        out.setdefault(ev.event_type, []).append(ev)
+        out.setdefault(EQUIVALENT.get(ev.event_type, ev.event_type), []).append(ev)
     return out
 
 
@@ -178,7 +205,7 @@ def _diff(mevs: list, oevs: list, who: str) -> list:
     found = []
     for etype, olist in ot.items():
         for m, o in _align(mt.get(etype, []), olist, etype):
-            found.extend(_compare_events(m, o, etype, who))
+            found.extend(_compare_events(m, o, o.event_type, who))
     return found
 
 
@@ -314,7 +341,7 @@ def missing_people(main, other, matching) -> list:
         ind = other.individuals[x]
         sex = (ind.sex or "").upper()[:1]
         sex = sex if sex in ("M", "F") else ""
-        p = MissingPerson(x, ind.name or f"@{x}@",
+        p = MissingPerson(x, ind.name or "(no name)",
                           _first(ind, "birth", "christening", "baptism"),
                           _first(ind, "death", "burial", "cremation"))
         rel = compare.relatives(other, x)

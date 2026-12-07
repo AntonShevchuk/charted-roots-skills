@@ -46,6 +46,15 @@ class Score(unittest.TestCase):
         self.assertLess(namekey.name_score(
             "Anna", ["Muster"], "Karl", ["Muster"]), 0.75)
 
+    def test_different_second_given_name_is_not_a_seed(self):
+        # Johann / Anna lead most German given names; the rest tells people apart.
+        self.assertLess(namekey.name_score(
+            "Johann Adam", ["Muster"], "Johann Engelhardt", ["Muster"]), 0.85)
+
+    def test_given_spelling_variants(self):
+        self.assertGreater(namekey.name_score(
+            "Carolina", ["Glassenappen"], "Caroline", ["Glasenapp"]), 0.8)
+
     def test_alt_surname(self):
         self.assertGreater(namekey.name_score(
             "Anna", ["Muster", "Beispiel"], "Anna", ["Beispiel"]), 0.9)

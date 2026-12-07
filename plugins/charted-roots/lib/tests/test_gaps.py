@@ -124,6 +124,31 @@ class PersonGaps(unittest.TestCase):
                             ["1 RESI", "2 DATE 1900", "2 PLAC Bremen"])
         self.assertEqual(kinds(found), [("missing_date", "residence")])
 
+    def test_christening_and_baptism_are_one_event(self):
+        found = person_gaps(["1 BAPM", "2 DATE 21 JAN 1819"],
+                            ["1 CHR", "2 DATE 21 JAN 1819", "2 PLAC Musterkirche, Berlin"])
+        self.assertEqual(kinds(found), [("missing_place", "christening")])
+
+    def test_second_baptism_record_pairs_by_date_and_is_not_missing(self):
+        found = person_gaps(["1 BAPM", "2 DATE 16 FEB 1817", "2 PLAC Musterkirche"],
+                            ["1 BAPM", "2 DATE 1817", "2 PLAC Musterland",
+                             "1 CHR", "2 DATE 16 FEB 1817", "2 PLAC Musterkirche"])
+        self.assertEqual(found, [])
+
+    def test_single_event_pairs_by_best_date(self):
+        found = person_gaps(["1 BAPM", "2 DATE 8 JAN 1899"],
+                            ["1 BAPM", "2 DATE 1898", "2 PLAC Musterland",
+                             "1 CHR", "2 DATE 8 JAN 1899", "2 PLAC Musterkirche"])
+        self.assertEqual(kinds(found), [("missing_place", "christening")])
+
+    def test_residence_without_place_not_missing(self):
+        self.assertEqual(person_gaps(other_lines=["1 RESI", "2 DATE 1959"]), [])
+
+    def test_census_pairs_with_residence(self):
+        found = person_gaps(["1 RESI", "2 DATE 1906", "2 PLAC Musterdorf"],
+                            ["1 CENS", "2 DATE 1 FEB 1906", "2 PLAC Musterdorf"])
+        self.assertEqual(kinds(found), [("approximate_date", "census")])
+
     def test_marriage_gap_through_matched_spouse(self):
         def couple(xh, xw, f, marr):
             return (indi(xh, "Hans /Beispiel/", "M", birt="1800", fams=[f]),
@@ -205,6 +230,13 @@ class Missing(unittest.TestCase):
         people = {p.xref: p for p in gaps.missing_people(m, o, compare.match(m, o))}
         self.assertEqual(people["B2"].relations, ["daughter of Otto Fremd (missing @B1@)"])
         self.assertEqual(people["B1"].relations, ["father of Ida Fremd (missing @B2@)"])
+
+    def test_unnamed_missing_person(self):
+        m = tree(indi("A1", "Karl /Muster/", "M", birt="1800"))
+        o = tree(indi("B1", "Karl /Muster/", "M", birt="1800", fams=["G1"]),
+                 "0 @B2@ INDI\n1 SEX F\n1 FAMS @G1@\n", fam("G1", "B1", "B2"))
+        p = gaps.missing_people(m, o, compare.match(m, o))[0]
+        self.assertEqual(p.name, "(no name)")
 
     def test_missing_people_sorted_attached_first(self):
         m = tree(indi("A1", "Karl /Zettel/", "M", birt="1800"))
