@@ -24,3 +24,9 @@ Before a new message, check the answers this person has already given (vault Sou
 **Living people in the record.** Minimum data on the interviewee and anyone living they mention: name and relationship as needed for the question; no current addresses, phones, accounts, ID numbers or data on minors. Sensitive disclosures (adoption, paternity, repression, illness) — neutral wording and only what the question needs (`privacy-and-safety.md`, sections 2, 3, 5).
 
 Open-question techniques and the assessment of prompts are described in `field-lessons.md`, section 6. Provenance, dependence of testimony and claim statuses are determined by `evidence-protocol.md`. Data on living people, sensitive discoveries and external correspondence are governed by `privacy-and-safety.md`.
+
+## Maintaining the family questions
+
+Keep the working list of questions for relatives in the `Search Plan -` note (for example, a `## Questions for relatives` section), in the vault's working language, and update it as records and replies arrive. Reuse its existing format. Keep original submissions and testimony separately, as `oral_history` Sources (above). Remove answered or obsolete questions from the working list, merge duplicates and ask only what remains open. Lack of independent confirmation alone is no reason to repeat a question.
+
+Group short, neutral questions by topic and put the most useful first. For example: P1 for questions that distinguish candidates or unblock research, P2 for other important gaps, P3 for memories and traditions; adjust the priorities to the goal. Keep hypotheses and private notes out of the copy given to the recipient. Preparing questions does not authorise contact: the draft goes to the user.

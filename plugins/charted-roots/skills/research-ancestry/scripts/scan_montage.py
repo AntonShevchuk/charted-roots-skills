@@ -12,6 +12,7 @@ candidates then opened at full resolution. Requires Pillow (`pip install pillow`
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -41,6 +42,35 @@ def select_frames(directory: Path, first: int | None, last: int | None,
             continue
         frames.append(path)
     return sorted(frames, key=lambda p: (frame_number(p), p.name))
+
+
+def audit_frames(directory: Path, first: int, last: int) -> dict:
+    """Report filename-number gaps, without interpreting them as archival gaps."""
+    unnumbered = []
+    frames = select_frames(directory, first, last, unnumbered)
+    by_number = {}
+    for path in frames:
+        by_number.setdefault(frame_number(path), []).append(path.name)
+    missing = []
+    next_number = first
+    for number in sorted(by_number):
+        if number > next_number:
+            missing.append([next_number, number - 1])
+        next_number = number + 1
+    if next_number <= last:
+        missing.append([next_number, last])
+    return {
+        "directory": str(directory),
+        "requested_filename_numbers": [first, last],
+        "numbered_files": len(frames),
+        "missing_filename_number_ranges": missing,
+        "duplicate_filename_numbers": [
+            {"number": number, "filenames": names}
+            for number, names in sorted(by_number.items()) if len(names) > 1
+        ],
+        "unnumbered_image_files": [path.name for path in unnumbered],
+        "limitation": "Filename numbers only; no claim about archival pages, image contents or completeness.",
+    }
 
 
 def parse_box(value: str) -> tuple[float, float, float, float]:
@@ -108,7 +138,8 @@ def build_sheets(frames, box, half, rotate, width, contrast, per_sheet, out_dir:
             rows = []
             for path in chunk:
                 strip = make_strip(path, box, half, rotate, width, contrast)
-                row = Image.new("L", (label_width + width, strip.size[1] + 4), 255)
+                # Leave room for the default font when the crop is only a few pixels high.
+                row = Image.new("L", (label_width + width, max(20, strip.size[1] + 4)), 255)
                 row.paste(strip, (label_width, 0))
                 ImageDraw.Draw(row).text((4, 4), str(frame_number(path)), fill=0)
                 rows.append(row)
@@ -123,7 +154,7 @@ def build_sheets(frames, box, half, rotate, width, contrast, per_sheet, out_dir:
                 with output:
                     sheet.save(output, format="JPEG", quality=82)
             except BaseException:
-                target.unlink(missing_ok=True)  # never leave a half-written sheet behind
+                target.unlink(missing_ok=True)
                 raise
         except (OSError, ValueError, Image.DecompressionBombError) as exc:
             raise MontageFailure(exc, frame_number(chunk[0]), path) from exc
@@ -136,8 +167,9 @@ def build_sheets(frames, box, half, rotate, width, contrast, per_sheet, out_dir:
 def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Builds overview strips of one column from a series of scans.")
     parser.add_argument("directory", help="Folder of frames; the frame number is the last number in the filename")
-    parser.add_argument("--out", required=True, help="Folder for the sheets (created if needed)")
-    parser.add_argument("--box", type=parse_box, required=True, help="Column region as fractions of the frame after rotation: x0,y0,x1,y1")
+    parser.add_argument("--out", help="Folder for the sheets (created if needed)")
+    parser.add_argument("--box", type=parse_box, help="Column region as fractions of the frame after rotation: x0,y0,x1,y1")
+    parser.add_argument("--audit-only", action="store_true", help="Audit filename numbers within explicit bounds without creating montage sheets")
     parser.add_argument("--first", type=int, help="First frame number")
     parser.add_argument("--last", type=int, help="Last frame number")
     parser.add_argument("--half", choices=["none", "left", "right", "auto"], default="none",
@@ -152,14 +184,30 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    directory = Path(args.directory).expanduser()
+    if not directory.is_dir():
+        print(f"Error: folder not found: {directory}", file=sys.stderr)
+        return 2
+    if args.audit_only:
+        if args.first is None or args.last is None or args.first < 0 or args.last < args.first:
+            print("Error: --audit-only requires nonnegative --first and --last in ascending order", file=sys.stderr)
+            return 2
+        if args.out is not None or args.box is not None:
+            print("Error: --out and --box cannot be used with --audit-only", file=sys.stderr)
+            return 2
+        try:
+            print(json.dumps(audit_frames(directory, args.first, args.last), ensure_ascii=False, indent=2))
+        except OSError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        return 0
+    if args.out is None or args.box is None:
+        print("Error: creating montage sheets requires --out and --box", file=sys.stderr)
+        return 2
     try:
         import PIL  # noqa: F401
     except ImportError:
         print("Error: Pillow is required (pip install pillow)", file=sys.stderr)
-        return 2
-    directory = Path(args.directory).expanduser()
-    if not directory.is_dir():
-        print(f"Error: folder not found: {directory}", file=sys.stderr)
         return 2
     if args.per_sheet < 1 or args.width < 50:
         print("Error: --per-sheet must be ≥ 1, --width ≥ 50", file=sys.stderr)

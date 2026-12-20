@@ -155,6 +155,7 @@ Choose name forms by section 3, `SKILL.md` (Workflow step 2) and the "name traps
 ### Russian Empire and neighbouring jurisdictions
 
 - metric books and civil acts;
+- premarital investigations and attachments to marriage acts — look for them by the series names in `field-lessons.md`, section 1 ("Premarital investigations and questionnaires");
 - confession lists («исповедные ведомости»);
 - revision lists («ревизские сказки»), supplementary lists and corrections to them;
 - statutory charters («уставные грамоты»), redemption files («выкупные дела») and related land documents;
@@ -198,6 +199,7 @@ Where to look for records by confession (check coverage and custodian against th
 - **Old Believers and Edinovertsy (единоверцы).** In the Russian Empire, under the rules of 1874, the registers of marriages, births and deaths of Old Believers were kept by the police ([collection of laws, §§ 21–25](https://azbyka.ru/otechnik/sekty/sbornik-zakonov/)). Look for them in the fonds of the police and guberniya boards, for example in the [opisi of the uyezd police administrations of Tula guberniya](https://guides.rusarchives.ru/funds/128/uezdnye-policeyskie-upravleniya). Check the metric books of Edinoverie parishes also in the [collections of parish registers](https://guides.rusarchives.ru/node/77489).
 - **Muslims of the Orenburg Mohammedan Spiritual Assembly (Оренбургское магометанское духовное собрание).** The Assembly's documents are described in the [guide of the National Archive of the Republic of Bashkortostan](https://guides.rusarchives.ru/funds/94/orenburgskoe-magometanskoe-duhovnoe-sobranie-1788-1917-gg), ф. И-295. Look for metric books by mosque, settlement and period in the suitable opisi. Establish the language and script before reading.
 - **Civil-status acts of the Kingdom of Poland** (from 1826): the witnesses to the drawing up of the act (`świadkowie`) are not the same as the godparents (`rodzice chrzestni`), although the same people could act in both roles ([State Archive in Kalisz](https://www.kalisz.ap.gov.pl/wystawy-on-line/nadaje-ci-imie)). Do not record a witness as a godparent without a direct statement in the text.
+- **Western provinces.** A change of church jurisdiction helps choose the opisi. The [Православная энциклопедия](https://www.pravenc.ru/text/2581048.html) (Orthodox Encyclopedia) reports the decisions of the Polotsk Council of 1839 and their non-simultaneous implementation, and makes a separate reservation for the Kholm eparchy in the Kingdom of Poland. The [regulations of 17 April 1905 (Old Style)](https://docs.historyrussia.org/ru/nodes/529556-vysochayshe-utverzhdennye-17-aprelya-1905-g-polozheniya-komiteta-ministrov-ob-ukreplenii-nachal-veroterpimosti-2) matter when looking for possible later conversions. For a specific village, compare the books of the different church jurisdictions by period, opisi and parish maps. The events of 1839 and 1905 are search markers and do not by themselves establish a person's confession. Records of reception into a church — `field-lessons.md`, section 2.
 
 ## 8. Special migration scenarios
 
@@ -216,6 +218,10 @@ Check the chain of places, not a single point:
 - late Soviet and post-Soviet emigration.
 
 For a move, check the points of departure and arrival; add transit points when documents or a specific hypothesis point to them.
+
+For a material move, keep each dated place with its role: origin, departure, transit, arrival, residence or registered affiliation. Distinguish the place of the event, the period jurisdiction or parish, and the current custodian. A later act in church B naming residence L and parish A does not assign either parish to an earlier birth there, nor does it identify a different family. Use period evidence and keep uncertain people and places separate.
+
+Choose plausible departure, arrival, family, land or registration records by the question and the actual holdings. Follow a useful reference to its description and accessible contents. A petition or a surname-only index cannot establish completed travel or identity; a decision number is not automatically an archival file number. Compare distinguishing details and provenance across stops per `evidence-protocol.md`. Keep the checks actually made, access limits and the next discriminating source in the existing Search Plan; a separate map or an exhaustive stop-by-stop search is unnecessary.
 
 ## 9. Archival reference
 

@@ -43,7 +43,7 @@ LATIN_ADJ_ENDING = re.compile(r"(sk|ck|dzk)(iego|iej|iemu|ich|imi|im|ie|i|a|y|o)
 
 
 def normalize(text: str) -> str:
-    """Reduce a spelling to a comparable form: lower case, no ъ/ь, ѣ→е, і→и and so on."""
+    """Сводит написание к сравнимому виду: строчные, без ъ/ь, ѣ→е, і→и и т. п."""
     text = unicodedata.normalize("NFKC", text).lower().translate(LATIN_HOMOGLYPHS)
     for old, new in FOLD:
         text = text.replace(old, new)
@@ -128,7 +128,10 @@ def read_lines(path: Path, json_fields: list[str]) -> list[list[str]]:
     """Return the lines of a page; a line may have several alternative readings."""
     suffix = path.suffix.lower()
     if suffix == ".txt":
-        return [[line] for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
+        page, _, remainder = path.read_text(encoding="utf-8-sig").partition("\f")
+        if "\f" in remainder or remainder.strip():
+            raise ValueError("a TXT file must describe exactly one page")
+        return [[line] for line in page.splitlines() if line.strip()]
     if suffix == ".json":
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         if isinstance(data, dict):
@@ -284,11 +287,14 @@ def search_page(page: str, lines: list[list[str]], terms: list[Term], max_edits:
 def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
     files = []
     errors = []
+    empty_dirs = []
     seen = set()
     for path in paths:
         try:
             if path.is_dir():
                 candidates = [p for p in sorted(path.iterdir()) if p.is_file() and p.suffix.lower() in SUFFIXES]
+                if not candidates:
+                    empty_dirs.append(path)
             elif path.is_file() and path.suffix.lower() in SUFFIXES:
                 candidates = [path]
             else:
@@ -301,6 +307,8 @@ def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
                     seen.add(identity)
         except OSError as exc:
             errors.append(f"{path}: {exc}")
+    if files or errors:
+        errors.extend(f"{path}: no recognition files in the folder (.xml, .json, .txt)" for path in empty_dirs)
     return files, errors
 
 
@@ -375,4 +383,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from research_common import configure_utf8_stdio
+
+    configure_utf8_stdio()
     sys.exit(main())
