@@ -1,12 +1,12 @@
 # Charted Roots vault model
 
-The shared rule set for an Obsidian vault managed by the **Charted Roots** plugin. The plugin's session-start hook loads it into every session in a vault, and every skill relies on it. A vault's own `CLAUDE.md` and `.claude/conventions/*.md` override it where they differ.
+Shared rules for every skill and session in a Charted Roots vault. A vault's own `CLAUDE.md` and `.claude/conventions/*.md` override it where they differ.
 
 ## What this is
 
-An **Obsidian vault** of genealogy notes managed by the **Charted Roots** plugin (`.obsidian/plugins/charted-roots`). No build, test or lint — work is editing Markdown frontmatter and bodies.
+Genealogy notes managed by the **Charted Roots** plugin (`.obsidian/plugins/charted-roots`). No build or tests — the work is editing Markdown.
 
-- **Read `.obsidian/plugins/charted-roots/data.json` first.** Every folder, custom type and sync setting is configured there, not by convention. Settings live nowhere else; change them through the plugin UI. Never hand-edit `data.json` while Obsidian is running — it rewrites the file from memory.
+- **Read `.obsidian/plugins/charted-roots/data.json` first.** Every folder, custom type and sync setting is configured there, not by convention; change them through the plugin UI. Never hand-edit `data.json` while Obsidian is running — it rewrites the file from memory.
 - Never edit the plugin's `main.js` (vendored, minified).
 - If the tree has an **upstream master** (Ancestry or another hosted tree), never edit the vault's `.ged` and never push structural changes by round-trip — change it upstream and re-export.
 - If a `History/` folder exists (the `history` module), read it before bulk data-quality work.
@@ -33,7 +33,7 @@ A configured folder that does not exist is normal.
 ## Invariants
 
 - **Every relationship is stored twice — wikilink + `_id`** holding the target's `cr_id` (`father` / `father_id`). `children` / `children_id` are **parallel arrays**: add, remove or reorder both together.
-- **Bidirectional sync** — if `enableBidirectionalSync` and `syncOnFileModify` are on *and Obsidian is open*, write one side only; the plugin writes the reciprocal. Keep scripted edits to small batches and re-read a note before a follow-up edit. Otherwise write both sides by hand.
+- **Bidirectional sync** — if `enableBidirectionalSync` and `syncOnFileModify` are on *and Obsidian is open*, write one side only; the plugin writes the reciprocal. Script in small batches; re-read a note before a follow-up edit. Otherwise write both sides by hand.
 - **Spouses use numbered slots**: `spouse1`, `spouse1_id`, `spouse1_marriage_date`, `spouse1_marriage_location`, `spouse1_divorce_date`, … `spouse5`. Legacy unnumbered `spouse` exists; follow the note's existing form, never both.
 - **Facts live in two places.** `born:` / `birth_place:` on the Person (what charts read) and `Events/Birth of <name>.md` (the evidence). Correct both.
 - Person notes have **no `date_precision`**: `born: c. 1804` on the Person, `date: 1804` + `date_precision: estimated` on the Event. Not a conflict.
@@ -43,7 +43,7 @@ A configured folder that does not exist is normal.
 ## Evidence chain — Person → Citation → Source
 
 - A Citation carries `source`, `subject` + `subject_id`, one `fact` (`birth_date`, `death_date`, `marriage_date`, `baptism_date`, `burial_date`, `residence`, `occupation`, `probate`, `graduation`, `naturalization`, `emigration`) and the locator in `page`.
-- **`subject_id` must equal the Person's `cr_id`**, and the Citation must appear in that Person's `citations:` list. Recompute both directions after bulk work: entries pointing at no Citation, and Citations on the wrong Person.
+- **`subject_id` must equal the Person's `cr_id`**, and the Citation must appear in that Person's `citations:` list. Recheck both after bulk work: dangling entries, Citations on the wrong Person.
 - Name citations `Citation - <source title> - <person name> <fact>.md`.
 - **Never rewrite `page:` values or Source titles** — they quote archival material.
 - Before creating an Event, check the person has none of that type already. Do not create per-document Sources for imported Events, but do link an existing Source that documents one.
@@ -52,7 +52,7 @@ A configured folder that does not exist is normal.
 
 ## Vocabularies
 
-**`source_type`** — built-ins `vital_record`, `obituary`, `census`, `church_record`, `court_record`, `land_deed`, `probate`, `military`, `immigration`, `photo`, `correspondence`, `newspaper`, `oral_history`, `custom`, plus ids in `customSourceTypes`. `custom` is a smell (a real id is missing). **`document` is never valid** — it is the importer's fallback, renders silently without icon or category, and returns on every re-import.
+**`source_type`** — built-ins `vital_record`, `obituary`, `census`, `church_record`, `court_record`, `land_deed`, `probate`, `military`, `immigration`, `photo`, `correspondence`, `newspaper`, `oral_history`, `custom`, plus ids in `customSourceTypes`. `custom` is a smell (a real id is missing). **`document` is never valid** — the importer's fallback; it renders without icon or category and returns on every re-import.
 
 **`place_type`** — closed list (plus `customPlaceTypes`):
 
@@ -78,9 +78,11 @@ Map `town` / `village` to `locality`. No child ranked above its parent; `region`
 ## GEDCOM
 
 - **Provenance markers** — `external_id` / `external_id_source: gedcom`, `gedcom_id`, `_Imported from GEDCOM_` lines, merge notes. Never renumber or strip them. Import version: `preferredGedcomVersion`.
-- **Export loses**: coordinates, `aliases`, the `parent_place` hierarchy, `place_type`, all `research_project` notes, the archive folder's scans and transcriptions. Push structural changes upstream by hand.
-- **Reconciliation** — compare vault Events to `.ged` tags per `event_type`. Archive-derived Event = every `sources:` entry lacks `gedcom_id` (a proxy; linking real evidence onto an imported Event reclassifies it — fine). Map `1 EVEN` blocks by `2 TYPE`; a shared event yields one block per individual, so dedupe per family. Record baselines in a run record (the `history` module) or the report, never in an instruction file.
+- **Export loses**: coordinates, `aliases`, the `parent_place` hierarchy, `place_type`, all `research_project` notes, the archive folder's scans and transcriptions.
+- **Reconciliation** — compare vault Events to `.ged` tags per `event_type`. Archive-derived Event = every `sources:` entry lacks `gedcom_id` (a proxy; linking evidence onto an imported Event reclassifies it). Map `1 EVEN` blocks by `2 TYPE`; a shared event yields one block per individual, so dedupe per family. Record baselines in a run record (the `history` module) or the report, never in an instruction file.
 - Alternate names arrive as extra `1 NAME` blocks and `1 FACT` / `2 TYPE AKA`; populate `aliases:` from them deliberately.
+- **Sex and roles** — `HUSB`/`WIFE`, a name or couple position proves neither `sex` nor parenthood; take each from evidence, edge by edge.
+- **Uploads** — omitting a person from a file never removes or hides their hosted profile; after an authorised upload check duplicates, living people's visibility, match decisions.
 
 ## Working conventions
 
@@ -98,7 +100,7 @@ Map `town` / `village` to `locality`. No child ranked above its parent; `region`
 - Trailing `-N` in an Event filename is a sequence number, not a duplicate. Never bulk-delete.
 - `confidence: unknown` = unassessed, not doubtful.
 - Plugin classification fields (`research_level`, `collection`, `group_name`, numbering columns) are usually empty.
-- Imported coordinates are often city-level; historic places without coordinates are often unresolvable.
+- Imported coordinates are often city-level; historic places lacking them are often unresolvable.
 - Unidentified places stay unidentified until someone checks the image.
 - Historic place chains can be anachronistic — a schema decision, not a fix.
 
