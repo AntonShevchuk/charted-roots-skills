@@ -30,7 +30,13 @@ class MorePrecise(unittest.TestCase):
                  ("14 JUN 1909", "14 JUN 1909", False),
                  ("ABT 1910", "ABT 1909", False),
                  ("1909", "1909", False),
-                 ("", "1909", False)]
+                 ("", "1909", False),
+                 # "about a year" and that bare year say the same thing
+                 ("ABT 1850", "1850", False),
+                 ("Abt. 1850", "1850", False),
+                 ("EST 1850", "1850", False),
+                 ("ABT 1850", "1852", True),
+                 ("ABT 1850", "3 MAY 1850", True)]
         for main, other, want in cases:
             with self.subTest(main=main, other=other):
                 self.assertEqual(gaps.more_precise(main, other), want)

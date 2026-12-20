@@ -73,8 +73,34 @@ class CliCase(unittest.TestCase):
                         "### People missing from the main tree"):
             self.assertIn(heading, out)
         self.assertIn("#### Karl Muster (1800 – ABT 1870)  main @A1@ ↔ other @B1@  [high]", out)
-        self.assertIn('- Birth 1800: add place "Bremen"', out)
+        self.assertIn("| Event | Date | Place | Description | Flag |", out)
+        self.assertIn("| Birth | 1800 | — | — | - |\n|  | 1800 | Bremen | — |  |", out)
+        self.assertIn("| Death | ABT 1870 | — | — | ≈ |\n|  | 3 MAR 1869 | — | — |  |", out)
         self.assertIn("- Clara Muster (b. 1830) @B2@ — daughter of Karl Muster (main @A1@)", out)
+
+    def test_table_flags_missing_event_and_escapes_pipes(self):
+        other = OTHER.replace("1 FAMS @G1@", "1 BURI\n2 DATE 1869\n2 PLAC Bremen\n"
+                                             "2 NOTE Pate: Hans|Greta\n1 FAMS @G1@")
+        m, o = self.files(MAIN, other)
+        _, out, _ = self.run_cli("--main", m, "--other", o)
+        self.assertIn("| Burial | — | — | — | + |\n|  | 1869 | Bremen | Pate: Hans\\|Greta |  |", out)
+
+    def test_several_flags_on_one_event(self):
+        main = MAIN.replace("2 DATE ABT 1870", "2 DATE ABT 1870\n2 PLAC Germany")
+        other = OTHER.replace("2 DATE 3 MAR 1869", "2 DATE 3 MAR 1869\n2 PLAC Bremen, Germany")
+        m, o = self.files(main, other)
+        _, out, _ = self.run_cli("--main", m, "--other", o)
+        self.assertIn("| Death | ABT 1870 | Germany | — | ≈ |", out)
+
+    def test_confirm_entry_has_a_table(self):
+        recs = lambda p: (indi(p + "1", "Karl /Muster/", "M", birt="1800", fams=[p + "F"]),
+                          indi(p + "2", "Paul /Muster/", "M", famc=[p + "F"],
+                               extra=(["1 BURI", "2 DATE 1880"] if p == "B" else [])),
+                          fam(p + "F", p + "1", "", [p + "2"]))
+        m, o = self.files(text(*recs("A")), text(*recs("B")))
+        _, out, _ = self.run_cli("--main", m, "--other", o, "--min-confidence", "high")
+        self.assertIn("### Please confirm these matches", out)
+        self.assertIn("| Burial | — | — | — | + |\n|  | 1880 | — | — |  |", out)
 
     def test_identical_files_exit_0(self):
         m, o = self.files(MAIN, MAIN.replace("@A1@", "@B1@"))

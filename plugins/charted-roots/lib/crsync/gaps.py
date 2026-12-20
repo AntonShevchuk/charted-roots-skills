@@ -84,6 +84,8 @@ def more_precise(main_raw: str, other_raw: str) -> bool:
     if mm is None or om is None or om[0] or om[2]:
         return False
     qual, start, end = mm
+    if qual == "ABT" and not end and om[1] == start[:4] == start:
+        return False      # `ABT 1850` and `1850` say the same thing
     if not (qual or end) and len(om[1]) <= len(start):
         return False
     if not (qual or end or len(start) < 10):

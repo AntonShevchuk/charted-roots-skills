@@ -118,18 +118,43 @@ def _event_label(name: str) -> str:
     return name.replace("_", " ").capitalize()
 
 
-def _gap_line(g: dict) -> str:
-    label = _event_label(g["event"])
-    date = (g.get("main") or {}).get("date") or ""
-    head = f"{label} {date}".strip()
-    return f"{head}: {g['fix']}"
+#: Gap kind -> table flag: `-` main lacks the value, `≈` main is less exact,
+#: `+` the whole event is missing from main.
+FLAG = {"missing_event": "+", "missing_date": "-", "missing_place": "-",
+        "missing_description": "-", "approximate_date": "≈",
+        "less_precise_place": "≈"}
+TABLE_HEAD = ["| Event | Date | Place | Description | Flag |",
+              "|---|---|---|---|---|"]
+
+
+def _cell(value) -> str:
+    text = " ".join(str(value or "").split())
+    return text.replace("|", "\\|") if text else "—"
+
+
+def _gap_table(found: list) -> list:
+    """Two rows per event: the main tree's values with the flags, then the
+    other file's values."""
+    blocks: dict = {}
+    for g in found:
+        key = (g["event"], (g.get("main") or {}).get("line"), g["other"].get("line"))
+        blocks.setdefault(key, []).append(g)
+    rows = list(TABLE_HEAD)
+    for (event, _, _), gs in blocks.items():
+        main, other = gs[0].get("main") or {}, gs[0]["other"]
+        flags = " ".join(dict.fromkeys(FLAG[g["kind"]] for g in gs))
+        rows.append(f"| {_event_label(event)} | {_cell(main.get('date'))} | "
+                    f"{_cell(main.get('place'))} | {_cell(main.get('description'))} | {flags} |")
+        rows.append(f"|  | {_cell(other.get('date'))} | {_cell(other.get('place'))} | "
+                    f"{_cell(other.get('description'))} |  |")
+    return rows
 
 
 def _with_life(name: str, life: str) -> str:
     return f"{name} ({life})" if life else name
 
 
-def _markdown_other(rep: dict) -> list:
+def _markdown_other(rep: dict, main_host: str) -> list:
     s = rep["summary"]
     out = [f"## Compared with: {rep['file']} ({rep['host']}, exported "
            f"{rep['exported'] or 'unknown'})", "",
@@ -139,24 +164,28 @@ def _markdown_other(rep: dict) -> list:
     if not _has_findings(rep):
         return out + ["", "Nothing to add."]
 
+    legend = (f"First row: {main_host} (main); second row: {rep['host']}. "
+              "Flag: `-` value missing in main, `≈` main less exact, "
+              "`+` event missing in main.")
     with_gaps = [r for r in rep["matches"] if r["gaps"]]
     if with_gaps:
-        out += ["", "### Gaps to fill in the main tree"]
+        out += ["", "### Gaps to fill in the main tree", "", legend]
         for r in with_gaps:
             out += ["", f"#### {_with_life(r['main_name'], r['life'])}  main @{r['main']}@ "
-                        f"↔ other @{r['other']}@  [{r['confidence']}]"]
-            out += [f"- {_gap_line(g)}" for g in r["gaps"]]
+                        f"↔ other @{r['other']}@  [{r['confidence']}]", ""]
+            out += _gap_table(r["gaps"])
     if rep["links"]:
         out += ["", "### Links to add"]
         out += [f"- {g['fix']}" for g in rep["links"]]
     if rep["confirm"]:
-        out += ["", "### Please confirm these matches"]
+        out += ["", "### Please confirm these matches", "", legend]
         for c in rep["confirm"]:
             for opt in c["options"]:
-                out.append(f"- main {_with_life(opt['main_name'], opt['life'])} @{opt['main']}@ "
-                           f"?= other {_with_life(c['other_name'], c['life'])} @{c['other']}@ "
-                           f"— {opt['reason']} (name {opt['score']:.2f}, {opt['confidence']})")
-                out += [f"  - if same: {_gap_line(g)}" for g in opt["gaps"]]
+                out += ["", f"- main {_with_life(opt['main_name'], opt['life'])} @{opt['main']}@ "
+                            f"?= other {_with_life(c['other_name'], c['life'])} @{c['other']}@ "
+                            f"— {opt['reason']} (name {opt['score']:.2f}, {opt['confidence']})"]
+                if opt["gaps"]:
+                    out += ["", "If same:", ""] + _gap_table(opt["gaps"])
     if rep["missing"]:
         out += ["", "### People missing from the main tree"]
         shown_header = False
@@ -187,7 +216,7 @@ def to_markdown(data: dict) -> str:
     main = data["main"]
     lines = [f"# Main: {main['file']} ({main['host']}, exported {main['exported'] or 'unknown'})"]
     for rep in data["others"]:
-        lines += [""] + _markdown_other(rep)
+        lines += [""] + _markdown_other(rep, main["host"])
     return "\n".join(lines)
 
 

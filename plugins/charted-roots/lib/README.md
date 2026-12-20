@@ -177,7 +177,7 @@ gaps.
 |---|---|
 | `missing_event` | lacks an event the other file has with a date, place or description |
 | `missing_date` / `missing_place` / `missing_description` | has the event without that value (the description is the event's value, or its `NOTE`) |
-| `approximate_date` | has `ABT`/`EST`/`CAL`/`BEF`/`AFT`, a range, or only a month or year, and the other file has a finer unqualified date inside its bounds |
+| `approximate_date` | has `ABT`/`EST`/`CAL`/`BEF`/`AFT`, a range, or only a month or year, and the other file has a finer unqualified date inside its bounds (`ABT 1850` against a bare `1850` is the same date and is not reported) |
 | `less_precise_place` | has a place the other file's place extends (`Germany` → `Bremen, Bremen, Germany`) |
 | `missing_link` | lacks a parent or spouse link between two matched people |
 
@@ -189,6 +189,11 @@ already has is not a missing event. Events pair by type (`BAPM` and MyHeritage `
 couple events are compared family to family through the matched spouse and
 listed on the husband. Missing people list their relations to matched,
 missing or to-confirm people, those attached to the main tree first.
+
+The Markdown report gives each person with gaps a table of two rows per event,
+the main tree's values first and the other file's below, with a flag on the
+first row: `-` a value missing in main, `≈` main less exact, `+` the event
+missing in main. Each confirm entry carries the same table for "if same".
 
 JSON: `{main: {file, host, exported}, others: [{file, host, exported, summary,
 matches, links, confirm, missing}]}`. Each gap is `{kind, event, main, other,

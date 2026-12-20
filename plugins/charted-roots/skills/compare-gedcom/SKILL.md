@@ -21,7 +21,7 @@ Exit 0: nothing to add. Exit 1: findings. Exit 2: the run did not start (bad fla
 2. **Run** the command above. The files share no IDs, so people are matched by name, dates and family; `--min-confidence high` keeps only the surest matches in the gap list (default `medium`).
 3. **Present**, per other file, in this order:
    - **Summary** line: matched (high / medium), to confirm, missing, gaps, links.
-   - **Gaps:** one table per person (name, life years, both xrefs, confidence) with event, what the main tree has, and the fix. With more than about 40 people, give counts per gap kind and per event first and offer the full list.
+   - **Gaps:** one table per person (heading: name, life years, both xrefs, confidence) in the report's layout — columns `Event | Date | Place | Description | Flag`, two rows per event: the main tree's values with the flag (`-` value missing in main, `≈` main less exact, `+` event missing in main), then the other file's values. With more than about 40 people, give counts per gap kind and per event first and offer the full list.
    - **Links to add:** parent and spouse links between two people both trees hold.
    - **Please confirm:** each uncertain match with its candidates and the gaps it would bring if it is the same person. The user decides by eye; nothing is remembered between runs.
    - **Missing people:** grouped by the person in the main tree they attach to (the relation text names them), with birth, death and marriage details to enter. People attached to nobody in the main tree come last.
