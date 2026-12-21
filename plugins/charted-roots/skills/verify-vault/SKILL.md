@@ -18,7 +18,7 @@ Read-only. The scripts are the plugin's shared toolkit in `${CLAUDE_SKILL_DIR}/.
 python3 "${CLAUDE_SKILL_DIR}/../../lib/vault_verify.py" --limit 50   # from the vault root
 ```
 
-Vault-wide always (cheap). Exit 0 pass, 1 a check failed, 2 could not start — fix the input on 2, never report it as a pass. Covers: frontmatter closes and parses, `cr_id` unique, `cr_type` / `source_type` / `place_type` vocabularies, filenames, Citation `subject_id` and both-direction `citations:` links, `_id` parity and targets, wikilinks (code masked, `History/` exempt), Event precision without date, Person `born`/`died` against the plugin's date validator.
+Vault-wide always (cheap). Exit 0 pass, 1 a check failed, 2 could not start — fix the input on 2, never report it as a pass. Covers: frontmatter closes and parses, `cr_id` unique, `cr_type` / `source_type` / `place_type` vocabularies, filenames, Citation `subject_id` and both-direction `citations:` links, `_id` parity and targets, wikilinks (code masked, `History/` exempt), Event precision without date, Person `born`/`died` against the plugin's date validator, Person place fields resolving to a Place note.
 
 ## 2. Checks not yet scripted
 
@@ -37,7 +37,7 @@ Run over the scope with a throwaway script in the scratchpad (read notes with `c
 | Letters | with `letters.md`: every letter has a letters-index row; row status = the letter's status line |
 | Media | with `archive.md`: scans are `.jpg`/`.pdf`; a transcription's scan exists or its Source says where the image lives |
 
-When one of these proves stable, propose adding it to `scripts/crsync/verify.py` with a test in `scripts/tests/test_verify.py` (upstream, in this plugin's repository) instead of re-scripting it.
+When one of these proves stable, propose adding it to `lib/crsync/verify.py` with a test in `lib/tests/test_verify.py` (upstream, in this plugin's repository) instead of re-scripting it.
 
 ## 3. Classify
 

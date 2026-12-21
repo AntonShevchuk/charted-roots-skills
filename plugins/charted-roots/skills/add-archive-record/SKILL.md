@@ -41,7 +41,7 @@ Scan path and/or the reading (register text, index line), plus whatever locator 
    - Foot: `> [!quote]- <H1 text>` / `> ![[<transcription basename>]]`.
 
 6. **Events.** For each person, look for an existing Event of that type (by `persons:` and by filename) first.
-   - Exists → add the Source to `sources:`, and correct `date`/`place` if the new evidence is better. Say so in the summary.
+   - Exists → add the Source to `sources:`, and refine `date`/`place` where the record is more precise and agrees with the existing value (`1871` → `1871-03-12`); say so in the summary. A value that contradicts the existing one → stop and ask.
    - New → `<eventsFolder>/<Birth|Death|Marriage|Baptism|Burial> of <name>[ and <name>].md`: `cr_type: event`, `cr_id`, `title`, `event_type`, `date` (ISO) + `date_precision`, `persons:`, `place:` (wikilink), `confidence`, `sources:`; H1 + one-line summary.
    - A notice, obituary or index card is a Source, never an Event; its date is not the event date.
 
@@ -76,7 +76,7 @@ Scan path and/or the reading (register text, index line), plus whatever locator 
    - **Relationships** — when the document adds, removes or contradicts a parent, spouse or child link, a second table under the same heading, columns `Relationship | Person | Change | Evidence`:
      - *Relationship* — from this person's side: Father, Mother, Spouse, Child (Stepfather, Adoptive mother, … where the document says so).
      - *Person* — the other person's full name as the `.ged` holds it, with the xref (`Karl Meyer (@I45@)`); not in the `.ged` → the vault's full name plus `(not in the .ged; add first)`.
-     - *Change* — `Add`, or `Remove` (a link the document disproves), or for a replaced link two rows, `Father — current` with the `.ged`'s person, then `Father — new` with the new one.
+     - *Change* — `Add`, or `Remove` (a link the document disproves), or `Replace` for a replaced link, on both of its two rows: `Father — current` with the `.ged`'s person, then `Father — new` with the new one.
      - *Evidence* — English: what the document says and its locator (`Named as father in the baptism entry, 1871 No. 214`).
      - A marriage itself is an event and goes in the events table; this table records only who is linked to whom. Give each link once, on the person the document is about (the child for parents, the first-named spouse for a marriage), not again from the other side.
    - A person with nothing to add or correct is left out. Read the current values — events, then parents, spouses and children — with:
@@ -114,6 +114,6 @@ Scan path and/or the reading (register text, index line), plus whatever locator 
 ## Stop and ask
 
 - An identification is not certain, or two vault people fit.
-- The new record contradicts an existing date, place or parent.
+- The new record contradicts an existing date, place or parent. Refining a value it agrees with needs no question; report it.
 - The text is not legible enough to read the decisive field.
 - A place, Collection or `source_type` the vault lacks would be needed.

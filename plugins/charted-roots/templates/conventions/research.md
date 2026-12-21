@@ -10,7 +10,7 @@ All are `cr_type: research_project`, in one flat folder. **Genre lives in the fi
 | `Search Plan - ` | strategy not yet executed | `open` |
 
 - Do not retype to `research_report` / `individual_research_note` — they need fields nothing populates.
-- Status lives in frontmatter: open = `status: open`; confirmed = `completed` + `result: positive`; refuted = `completed` + `result: negative` (feeds *Negative Findings*). **Closing is a one-field edit — never move or rename.**
+- Status lives in frontmatter: open = `status: open`; confirmed = `completed` + `result: positive`; refuted = `completed` + `result: negative` (feeds *Negative Findings*). **Close in place: set `status`, `result` and the `**Status:**` badge together — never move or rename.**
 - Properties: only `cr_type`, `cr_id`, `title`, `status`, `result`, `date`, `subject`, `related`, `private`. `subject` = the person the question is *about*; `related` = other People, transcriptions, Sources; `date` = when raised, empty if unknown.
 - Keep the `**Status:**` prose line, written `**Status:** <badge> …`, with one badge: 🔍 open · ✅ confirmed · ❌ refuted · 📁 standing reference (`Reference - `) · ⛔ superseded or closed without result. If prose and frontmatter disagree, prose wins.
 - Keep `_Migrated from …_` lines; decide which copy is authoritative before substantive edits.

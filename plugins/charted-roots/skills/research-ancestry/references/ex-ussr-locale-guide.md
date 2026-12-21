@@ -184,7 +184,7 @@ Choose name forms by section 3, `SKILL.md` (Workflow step 2) and the "name traps
 - censuses and voter lists;
 - membership lists of religious communities and community registration files;
 - cemetery books and memory books;
-- address directories and the local press, including notices of the opening of divorce proceedings. Publication in the local newspaper was required by art. 24 of the [decree of 8 July 1944](https://sun.tsu.ru/mminfo/2020/000462771/1944/1944_037.pdf). The requirement was removed by [decree No. 4238-VI of 10 December 1965](https://meganorm.ru/mega_doc/dop1/75/ukaz_prezidiuma_vs_sssr_ot_08_07_1944_red_ot_07_05_1986_ob/0/ukaz_prezidiuma_vs_sssr_ot_10_12_1965_N_4238-VI_o_nekotorom.html), item 3. Establish whether notices exist from the specific issues. The checking route is `source-strategy.md`, section 12, "ZAGS records after 1918". A notice is a Source, never an Event (`CLAUDE.md`).
+- address directories and the local press, including notices of the opening of divorce proceedings. Publication in the local newspaper was required by art. 24 of the [decree of 8 July 1944](https://sun.tsu.ru/mminfo/2020/000462771/1944/1944_037.pdf). The requirement was removed by [decree No. 4238-VI of 10 December 1965](https://meganorm.ru/mega_doc/dop1/75/ukaz_prezidiuma_vs_sssr_ot_08_07_1944_red_ot_07_05_1986_ob/0/ukaz_prezidiuma_vs_sssr_ot_10_12_1965_N_4238-VI_o_nekotorom.html), item 3. Establish whether notices exist from the specific issues. The checking route is `source-strategy.md`, section 12, "ZAGS records after 1918". A notice is a Source, never an Event (core model).
 
 ### Post-Soviet period
 

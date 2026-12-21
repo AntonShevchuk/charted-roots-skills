@@ -8,7 +8,7 @@ Read this file when a family is connected with Galicia (including the Hutsul, Bo
 2. Internal division: Kronland → Kreis/Politischer Bezirk («повят», powiat) → gmina (commune) → parish.
 3. After the collapse of Austria-Hungary, allow for the transitional authorities and wars of 1918–1923; in the interwar period Eastern Galicia was Poland (voivodeships Lwów, Stanisławów, Tarnopol), Bukovina was Romania.
 4. Eastern Galicia came under Soviet rule in 1939, Northern Bukovina in 1940; during the war of 1941–1944 different occupation administrations operated. After the war Eastern Galicia and Northern Bukovina were the Ukrainian SSR; the western part of historical Galicia was Poland, Southern Bukovina Romania. Do not carry one chain over to the whole region.
-5. For each event record the jurisdiction on the event date: the language of the form, the calendar, the registering institution and the successor archive all depend on it. In the vault, the identified chain goes into Place notes per `CLAUDE.md` (Kronland → `state`, Bezirk/powiat → `county`, gmina/village → `locality`; former names in `aliases:`); an anachronistic chain is a schema decision, not a fix.
+5. For each event record the jurisdiction on the event date: the language of the form, the calendar, the registering institution and the successor archive all depend on it. In the vault, the identified place goes into Place notes under its modern chain (`organize-places`), with former names in `aliases:`; Kronland, Bezirk/powiat and gmina stay in the transcription and Source; an anachronistic chain is a schema decision, not a fix.
 
 ## 2. Metric books
 

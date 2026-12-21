@@ -29,7 +29,7 @@ python3 $S/gedcom_sync.py --out <scratchpad>/sync.txt    # dry run
 3. **Stop for rulings.** Held changes, adoptions (`--adopt-by-name`) and creation (`--create`) are the user's decisions. Write a ruling into the decisions file only when the user gives it, with their reason.
 4. **Preview** `--create` on a dry run if creation is wanted; list the planned notes.
 5. **Apply — only on explicit approval.** The user quits Obsidian; commit the entity folders; tag `pre-gedcom-sync-$(date +%Y%m%d-%H%M)`; then `--apply`, scoped with `--only` for a large sync. The script refuses without all three. Never pass `--allow-obsidian-open`, `--allow-dirty` or `--no-restore-point` unasked.
-6. **After** — review the diff, re-run `vault_verify.py`, then the `verify-vault` skill's unscripted checks over the changed notes. Re-check for import-created notice/obituary Events and `source_type: document` (`CLAUDE.md`).
+6. **After** — review the diff, re-run `vault_verify.py`, then the `verify-vault` skill's unscripted checks over the changed notes. Re-check for import-created notice/obituary Events and `source_type: document` (core model).
 7. **Record** — with `history.md`, a dated entry in the run record: export date + sha256, restore point, baseline and after results, rulings made, hand fixes. Otherwise put the same in the report to the user.
 
 ## What the script will not do
