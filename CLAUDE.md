@@ -19,7 +19,7 @@ python3 -m unittest tests.test_dates                    # one module
 python3 -m unittest tests.test_dates.FromGedcom         # one class / method
 ```
 
-The tests import `crsync` as a top-level package, so run them from `lib/`. Fixtures (`tests/helpers.py`) build a synthetic vault in a temp dir. Never point tests at a real vault, and keep every fixture name fictional.
+The tests import `crsync` as a top-level package, so run them from `lib/`. Fixtures (`tests/helpers.py`) build a synthetic vault in a temp dir. Never point a new test at a real vault, and keep every fixture name fictional. The only exceptions are three read-only checks (`RealVault` in `test_vault.py`, `RealFile` in `test_decisions.py`): they run when the checkout sits inside a vault and are skipped otherwise.
 
 There is no linter or build step.
 
@@ -29,7 +29,7 @@ There is no linter or build step.
 
 **The rules exist in one place.** `skills/verify-vault/references/charted-roots-model.md` is the core model (entity model, invariants, evidence chain, vocabularies, places, GEDCOM, date forms). Every skill that works on vault notes reads it instead of restating it (`validate-gedcom` and `compare-gedcom` need no vault). Precedence, lowest to highest: core model → a vault's `CLAUDE.md` → that vault's `.claude/conventions/*.md`.
 
-**The session-start hook** (`hooks/session-start.sh`) prints the core model only when `$CLAUDE_PROJECT_DIR/.obsidian/plugins/charted-roots/data.json` exists. It prints nothing if the vault already has its own copy in `.claude/conventions/`. Hook output is capped at 10,000 chars, so the script inlines the model only up to 9,800 bytes and otherwise prints a pointer to the file. The model is currently ~9,780 bytes, so almost any addition to it switches the hook to pointer mode. Keep it tight, or move material into convention modules or skill references.
+**The session-start hook** (`hooks/session-start.sh`) prints the core model only when `$CLAUDE_PROJECT_DIR/.obsidian/plugins/charted-roots/data.json` exists. It prints nothing if the vault already has its own copy in `.claude/conventions/`. Hook output is capped at 10,000 chars, so the script inlines the model only up to 9,800 bytes and otherwise prints a pointer to the file. The model is only a few bytes under that limit (check with `wc -c`), so almost any addition to it switches the hook to pointer mode. Keep it tight, or move material into convention modules or skill references.
 
 **Templates are copied into vaults.** `templates/CLAUDE.md` and `templates/conventions/*.md` are what `init-vault` writes into a user's vault. Each skill has to keep working, in a degraded form, when an optional convention module is missing. Folder paths come from the vault's Charted Roots `data.json` keys and are never hard-coded.
 

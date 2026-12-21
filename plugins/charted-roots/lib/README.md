@@ -262,10 +262,11 @@ changes the rulings still cover.
 
     cd <lib> && python3 -m unittest discover -s tests -t .
 
-Standard library `unittest`, no dependencies, about two seconds. Two of them
-read the real vault: every note must survive a parse/render cycle
-byte-for-byte, and no frontmatter line may be invisible to the key index.
-They skip if the vault is not there, and never write.
+Standard library `unittest`, no dependencies, about two seconds. Three of them
+read the enclosing vault, if the checkout sits inside one: every note must
+survive a parse/render cycle byte-for-byte, no frontmatter line may be
+invisible to the key index, and every ruling in the decisions file must carry
+a reason and a label. They skip otherwise, and never write.
 
 `tests/test_vault_verify.py` runs the invariant CLI end to end;
 `tests/test_cli.py` runs the dry run and `--apply` end to end

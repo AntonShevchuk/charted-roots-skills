@@ -28,7 +28,7 @@ Every note is typed by `cr_type` and keyed by `cr_id` (`abc-123-def-456`) — th
 
 A configured folder that does not exist is normal.
 
-**Never invent a `cr_type`.** Valid: `person`, `place`, `event`, `source`, `citation`, `map`, `organization`, `schema`, `universe`, `proof_summary`, `timeline-export`, `research_project`, `research_report`, `individual_research_note`, `research_journal`, `research_log_entry`. Not valid: `hypothesis`, `survey`, `reference`, `letter`, `report`, `timeline`. (`valueAliases.noteType` only remaps spellings.)
+**Never invent a `cr_type`.** Valid: `person`, `place`, `event`, `source`, `citation`, `map`, `organization`, `schema`, `universe`, `proof_summary`, `timeline-export`, `research_project`, `research_report`, `individual_research_note`, `research_journal`, `research_log_entry`, `note`. Not valid: `hypothesis`, `survey`, `reference`, `letter`, `report`, `timeline`. (`valueAliases.noteType` only remaps spellings.)
 
 ## Invariants
 
@@ -90,7 +90,7 @@ Map `town` / `village` to `locality`. No child ranked above its parent; `region`
 - **Quote wikilinks in frontmatter**: `birth_place: "[[Place Name]]"`.
 - **Escape `"` inside double-quoted values** — one unescaped quote silently drops every property on the note. Hosted-tree exports produce this in `page:`. Verify by parsing every frontmatter block, not by eye.
 - **Event dates are ISO**: `YYYY-MM-DD`, `YYYY-MM`, `YYYY`, `YYYY-YYYY`, `BEF`/`AFT YYYY`; never a native month name (`Dez`) or `D.M.YYYY`. Event `date_precision`: `exact`, `month`, `year`, `decade`, `estimated`, `range`, `unknown`. A specific precision with no `date:` is a dropped value.
-- **Search every script** the vault uses (and by `cr_id`) before concluding a note does not exist.
+- **Search every alphabet** the vault uses (and by `cr_id`) before concluding a note does not exist.
 - **Mask fenced blocks and inline code** before auditing links.
 - **Bases**: check every filter literal and property name against the data (wrong names fail silently); quote labels containing `#`; Obsidian canonicalises `.base` files while open — a large diff is not corruption. Empty views for unused types are scaffolding.
 - **Privacy**: the vault holds data on living people; with `enablePrivacyProtection: false` the plugin redacts nothing. Never send contents to external services or public output without explicit instruction.
