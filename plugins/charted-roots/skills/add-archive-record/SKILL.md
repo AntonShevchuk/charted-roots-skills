@@ -51,7 +51,7 @@ Scan path and/or the reading (register text, index line), plus whatever locator 
    - Existing → update `born:` / `died:` / `birth_place:` / `death_place:` to match the Event (`c. YYYY` for an age-derived year; Person date forms per the core model), add relationships, `citations:`, and a sentence of Research Notes prose linking the Source.
    - New → `cr_id`, `cr_type: person`, `name`, `given_name`, `surnames:`, `sex`, `aliases:` (married or alternate forms), dates; body = `# Research Notes` + `charted-roots-media`, `charted-roots-timeline`, `charted-roots-relationships` blocks (copy from an existing Person). Filename collisions take ` 1`, ` 2`.
    - Relationships: wikilink + `_id`; `children` / `children_id` edited together; spouses in the note's existing slot form (`spouse1`, `spouse1_id`, `spouse1_marriage_date`, …).
-   - Place not in the gazetteer → stop and ask, unless its hierarchy is known; never invent a parent chain.
+   - Place not in the gazetteer → stop and ask, proposing the modern chain if its hierarchy is known; create the Place only once the user agrees. Never invent a parent chain.
 
 9. **cr_ids** — mint against every id in the vault:
 
