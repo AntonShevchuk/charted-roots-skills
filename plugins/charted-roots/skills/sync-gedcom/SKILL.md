@@ -5,7 +5,7 @@ description: Use when a new GEDCOM export of the upstream tree has arrived, or w
 
 # Sync a GEDCOM export into the vault
 
-Never use the Charted Roots import wizard for a re-import: it never reads `external_id` / `gedcom_id` back and adds a second note per record. This skill runs the reconciler that does the join. It applies only where the vault's `CLAUDE.md` names an upstream master (core model § GEDCOM); a vault that is its own master has nothing to sync.
+Never use the Charted Roots import wizard for a re-import: it never reads `external_id` / `gedcom_id` back and adds a second note per record. This skill runs the reconciler that does the join. It applies only where the vault has an upstream master (core model § What this is): its `CLAUDE.md` or a convention module names one, or `.claude/conventions/upstream-ancestry.md` is installed. If neither says, ask the user whether the hosted tree the export came from is the master, and go on only if it is; a vault that is its own master has nothing to sync.
 
 - **Flags, exit codes, join keys, design notes:** `<lib>/README.md`.
 - **Rules.** The core model is `<verify-vault>/references/charted-roots-model.md` (already in context when the plugin's session-start hook ran); the vault's `CLAUDE.md` and `.claude/conventions/*.md` override it. `<verify-vault>` is `${CLAUDE_SKILL_DIR}/../verify-vault`; `<lib>`, the shared scripts, is `${CLAUDE_SKILL_DIR}/../../lib`. Run scripts from the vault root.
