@@ -40,7 +40,7 @@ A document = a transcription note, plus (if downloaded) a scan beside it with th
 
 - **`## Linked records`**, with ` · ` between entries:
   - `- **Events:**`, `- **People:**` first (the document → record edges), then `- **Places:**`.
-  - Cross-references: `- **Related document:**`, `- **Companion source:**`, `- **Catalogue:**`, `- **Continued in:**`.
+  - Cross-references: `- **Related document:**`, `- **Companion source:**`, `- **Derived from:**`, `- **Catalogue:**`, `- **Continued in:**`.
   - `- **Scan (<purpose>):**` — plain link, only for a scan the gallery does not convey.
   - `- **Note:**` — which copy, what was captured.
 - `- **Events (<occasion>):**` is allowed when one document evidences two clusters; never alongside a generic `Events` bullet.
@@ -53,7 +53,10 @@ A document = a transcription note, plus (if downloaded) a scan beside it with th
   > ![[<transcription filename>]]
   ```
 
-- **One Source per archival item.** Multiple scans/readings of one entry share a Source. A church and a civil register entry for the same event are two items — keep both.
+- **One Source per entry (act).** Every reproduction of one entry shares its Source and one Citation per fact: other scans, crops, Haupt-/Neben-/Zweitregister, church-book duplicates, certificates issued from it, index hits. Qualify callouts (`— Nebenregister`, `— copy`); record differences between copies under `## Uncertain readings`.
+- **A separate entry is a separate Source** — a church and a civil entry, an entry in a second parish, a notification entry. Ask where its information came from:
+  - recorded independently → `- **Companion source:**`; may corroborate if the informants differ;
+  - made from another entry (notice, Mitteilung, re-registration at residence) → derivative, `- **Derived from:**` to that Source; never counts as independent.
 - No `repository` unless the document names one.
 - **`- **People:** none` is a decision.** State the reason: subject unidentifiable · identification under open hypothesis · tested and refuted / family excluded · finding aid, not evidence. Never add a Citation without new evidence.
 
