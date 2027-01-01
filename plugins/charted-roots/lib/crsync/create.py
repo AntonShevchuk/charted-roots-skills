@@ -414,8 +414,9 @@ def build_event(ev, tree, cfg, place_index, taken_ids, used_paths,
     if link:
         fm["place"] = link
     fm["confidence"] = "unknown"
-    if ev.description:
-        fm["description"] = ev.description
+    description = events_mod.event_description(ev)
+    if description:
+        fm["description"] = description
 
     path = unique_path(cfg.events, title, used_paths, sep="-")
     return NewNote(path, fm, f"# {title}\n", "event")

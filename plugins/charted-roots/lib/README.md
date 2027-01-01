@@ -76,6 +76,14 @@ off for the run and prints a warning. An empty Person `birth_place:` /
 `death_place:` / `burial_place:` is filled with a `[[Place]]` link once the
 PLAC resolves.
 
+An Event's `description` is the tag's own value (`1 OCCU Kaufmann`) plus
+its inline `2 NOTE` text, joined with a space: Ancestry writes the Description
+of every event but OCCU and EDUC as a `2 NOTE`, and the plugin's wizard imports
+it that way. `CONT` line breaks are collapsed to spaces, since a frontmatter
+scalar holds one line. Like `place`, it is only filled when the Event has
+none, so a hand-written description is never replaced. Section 3 of the
+report counts what the event pass would set on matched Events, by field.
+
 Dates are written in two forms (`crsync/dates.py`). A Person's `born` /
 `died` must pass the plugin's *Validate date formats* command, so `ABT` is
 written `c. 1804`, a range `1850 to 1858`, and `BEF` / `AFT` is dropped to the

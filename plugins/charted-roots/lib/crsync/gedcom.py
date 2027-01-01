@@ -121,8 +121,8 @@ class Event:
     place_raw: str = ""
     line: int = 0         #: line of the event's tag in the file
     description: str = ""
-    #: the event's `2 NOTE` text (CONT lines joined with a space); not used
-    #: by the sync, read by `gedcom_compare`
+    #: the event's inline `2 NOTE` text, CONT breaks kept as newlines and
+    #: several NOTEs joined with a space; see `events.event_description`
     note: str = ""
     even_type: str = ""   #: the `2 TYPE` line, for EVEN blocks
     #: (source xref, page) pairs from `2 SOUR` / `3 PAGE`
@@ -421,9 +421,8 @@ def _read_event(owner: str, node: Node) -> Event | None:
     ev.line = node.line
     ev.description = node.value.strip() if node.value.strip() not in ("", "Y") else ""
     ev.citations = _read_citations(node)
-    note = node.first("NOTE")
-    if note is not None and not note.value.startswith("@"):
-        ev.note = " ".join([note.value] + [c.value for c in note.all("CONT")]).strip()
+    ev.note = " ".join(n.value.strip() for n in node.all("NOTE")
+                       if n.value.strip() and not n.value.startswith("@"))
     return ev
 
 

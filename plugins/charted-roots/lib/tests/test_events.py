@@ -155,3 +155,29 @@ class Scores(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Description(VaultCase):
+    """Ancestry writes an event's Description as `2 NOTE`; the wizard reads
+    it into `description`, and the sync must too."""
+
+    def parse(self, *blocks: str):
+        return gedcom.parse(ged(indi(*blocks))).individuals["I1"].events[0]
+
+    def project(self, ev) -> dict:
+        return events.event_projection(ev, places.load(self.cfg.places))
+
+    def test_note_with_cont_becomes_description(self):
+        ev = self.parse("1 BAPM\n2 DATE 24 Mar 1752\n2 NOTE Godparents:\n"
+                        "3 CONT Burmeister, privy secretary;\n3 CONC  Koch.\n")
+        self.assertEqual(ev.note, "Godparents:\nBurmeister, privy secretary; Koch.")
+        self.assertEqual(self.project(ev)["description"], ev.note)
+        line = "description: " + vault.quote(self.project(ev)["description"])
+        self.assertEqual(line, 'description: "Godparents: Burmeister, privy secretary; Koch."')
+
+    def test_value_and_notes_are_joined(self):
+        ev = self.parse("1 OCCU Kaufmann\n2 NOTE in Altona\n2 NOTE @N1@\n2 NOTE since 1913\n")
+        self.assertEqual(events.event_description(ev), "Kaufmann in Altona since 1913")
+
+    def test_no_value_no_note_no_description(self):
+        self.assertNotIn("description", self.project(self.parse("1 BIRT\n2 DATE 1752\n")))

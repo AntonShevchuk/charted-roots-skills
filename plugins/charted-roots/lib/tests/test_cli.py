@@ -749,3 +749,33 @@ class Media(CliCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EventDescription(CliCase):
+    """Ancestry's event Description is a `2 NOTE`: the dry run counts it and
+    --apply fills it on a matched Event that has none."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("FamilyTree.ged", GED.replace(
+            "2 PLAC Musterdorf\n1 FAMS @F1@\n0 @I2@",
+            "2 PLAC Musterdorf\n2 NOTE Godparents:\n3 CONT Hans Beispiel\n"
+            "1 FAMS @F1@\n0 @I2@", 1))
+        self.write(f"{FOLDERS['events']}/Birth of Jürgen Muster.md", frontmatter(
+            cr_type="event", cr_id="eee-111-eee-111", event_type="birth",
+            date="1824-06-01", date_precision="exact",
+            persons=['"[[Jürgen Muster]]"'], place='"[[Musterdorf]]"'))
+        self.commit("event without a description")
+
+    def test_the_dry_run_counts_the_fill(self):
+        code, out, err = self.run_cli("--only", "event")
+        self.assertEqual(code, 0, out + err)
+        section = out.split("would update on matched Events, by field", 1)[1]
+        self.assertRegex(section.split("\n\n", 1)[0], r"\s1\s+description")
+
+    def test_apply_fills_it(self):
+        code, out, err = self.run_cli("--apply", "--allow-obsidian-open",
+                                      "--no-restore-point", "--only", "event")
+        self.assertEqual(code, 0, out + err)
+        note = self.read(f"{FOLDERS['events']}/Birth of Jürgen Muster.md")
+        self.assertIn('description: "Godparents: Hans Beispiel"', note)

@@ -369,14 +369,27 @@ def event_date(ev) -> str:
     return value
 
 
+def event_description(ev) -> str:
+    """The `description` a GEDCOM event block carries.
+
+    Ancestry writes an event's Description as its `2 NOTE` (CONT for line
+    breaks) on every tag but OCCU and EDUC, which carry it as the tag's own
+    value. The plugin's import wizard reads that NOTE into `description`, so
+    the sync does too; when both are present they are joined with a space, as
+    the wizard does. Line breaks are collapsed when the value is written.
+    """
+    return " ".join(v for v in (ev.description, ev.note) if v)
+
+
 def event_projection(ev, place_index) -> dict:
     """The importer-owned fields a vault Event should carry for this block."""
     out: dict = {}
     if ev.date:
         out["date"] = event_date(ev)
         out["date_precision"] = ev.precision
-    if ev.description:
-        out["description"] = ev.description
+    description = event_description(ev)
+    if description:
+        out["description"] = description
     if ev.place:
         # A PLAC only becomes a `place:` link when it resolves to a real Place
         # note. Most do not -- upstream records historical and native forms

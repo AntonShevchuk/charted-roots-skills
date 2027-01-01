@@ -222,6 +222,15 @@ def render(cfg, tree, ged_path, person_plan, source_plan, event_match,
         a(f"      would create            {ec.get('uncreated', 0):5}")
         a(f"      arbitrary but stable    {len(event_match.arbitrary):5}   indistinguishable, assigned in order")
         a("")
+        # What the event write pass would set on matched Events, by field --
+        # the same safe kinds `apply_event_updates` writes.
+        fills = collections.Counter(
+            c.field for pair in event_match.pairs
+            for c in events.event_changes(pair, place_index, match.Change)
+            if c.kind in apply_mod.SAFE)
+        a("  would update on matched Events, by field")
+        L.extend(_histogram(fills) if fills else ["         none"])
+        a("")
         a("  would create, by type")
         L.extend(_histogram(collections.Counter(e.event_type for e in event_match.uncreated)))
         a("")
