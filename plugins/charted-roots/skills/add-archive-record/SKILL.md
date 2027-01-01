@@ -24,7 +24,7 @@ Scan path and/or the reading (register text, index line), plus whatever locator 
    - Uncertain → stop and ask. Never link on a guess.
    - Unlinked people stay in the Source prose; `- **People:** none` takes a stated reason (archive.md).
 
-3. **Scan** → `<archive folder>/<Type>_<Year>_<Surname>_<Given>[_<Surname2>_<Given2>]_<locator>.<jpg|pdf>`. Look at neighbours for the slug pattern; archival codes stay verbatim. PNG → JPEG quality 95 (`sips -s format jpeg -s formatOptions 95` on macOS, or ImageMagick). Multi-page → one PDF.
+3. **Scan** → `<archive folder>/<Type>_<Year>_<Names>_<Place>_<Nr>.<jpg|pdf>` — a slug only, never the archival code. Look at neighbours for the slug pattern. Record the name the file arrived under as `* **Original Filename**:` in the transcription's Document Details. PNG → JPEG quality 95 (`sips -s format jpeg -s formatOptions 95` on macOS, or ImageMagick). Multi-page → one PDF.
 
 4. **Transcription** → same basename, `.md`. Archive.md template exactly:
    - H1 genre from the closed list; marriage names joined by `×`.

@@ -1,6 +1,6 @@
 # Archive documents
 
-A document = a transcription note, plus (if downloaded) a scan beside it with the **same filename**. Archive-coded scans keep the archival code verbatim, prepended to the slug. A transcription without a scan is normal — the Source records where the image lives.
+A document = a transcription note, plus (if downloaded) a scan beside it with the **same filename**. The filename is a slug only — `<Type>_<Year>_<Names>_<Place>_<Nr>` — never the archival code. The name the file arrived under goes in Document Details as `Original Filename`. A transcription without a scan is normal — the Source records where the image lives.
 
 ## Transcription template
 
@@ -18,6 +18,7 @@ A document = a transcription note, plus (if downloaded) a scan beside it with th
 * **Collection**: <Archive Collection>
 * **Entry**: <Archive Entry>
 * **Page**: <Page>
+* **Original Filename**: <name the scan arrived under, with extension>
 
 ## Original Text (<Language>)
 <verbatim>
